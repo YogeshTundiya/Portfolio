@@ -27,6 +27,37 @@
     box-sizing: border-box;
     margin: 0;
     padding: 0;
+    -webkit-tap-highlight-color: transparent !important;
+    -webkit-touch-callout: none;
+  }
+
+  /* Prevent blue selection highlight when clicking/tapping interactive UI elements on mobile */
+  a, button, .nav-link, .nav-item, .nav-toggle, .btn, .bento-card, 
+  .project-card, .services-row, .other-project-row, .status-pill, 
+  .logo-link, .filter-btn, .tech-icon-node, .magnetic-item, .social-link,
+  .op-arrow-link, .nav-info-col a, .logo-bold, .preloader, .cursor-dot {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+  }
+
+  /* Keep text selection enabled for body text, headings & input fields */
+  p, h1, h2, h3, h4, h5, h6, input, textarea, blockquote, article, .blog-reader-body {
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text;
+  }
+
+  /* Clean focus outline behavior */
+  a:focus, button:focus, input:focus, textarea:focus {
+    outline: none;
+  }
+
+  a:focus-visible, button:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
   }
   
   html {
@@ -528,21 +559,28 @@
   .nav-links {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 1.2rem;
+    max-width: 100%;
   }
   
   .nav-item {
     overflow: hidden;
+    padding-top: 4px;
+    padding-bottom: 6px;
+    padding-right: 55px;
+    margin-right: -55px;
+    box-sizing: content-box;
   }
   
   .nav-link {
     font-family: var(--font-display);
-    font-size: clamp(3rem, 7vw, 6rem);
+    font-size: clamp(2.5rem, 5.5vw, 5.5rem);
     font-weight: 800;
-    line-height: 1.1;
+    line-height: 1.2;
     display: inline-block;
     position: relative;
-    transition: transform 0.4s var(--transition-smooth);
+    transition: transform 0.4s var(--transition-smooth), color 0.3s ease;
+    white-space: nowrap;
   }
   
   .nav-link::before {
@@ -2725,6 +2763,32 @@
     .about-grid-item {
       padding: 3rem 2rem;
     }
+
+    /* Tablet navigation adjustments */
+    .nav-container {
+      width: 90%;
+      max-width: 960px;
+      gap: 3rem;
+    }
+
+    .nav-links {
+      width: 60%;
+      gap: 1.2rem;
+    }
+
+    .nav-item {
+      padding-right: 30px;
+      margin-right: -30px;
+    }
+
+    .nav-link {
+      font-size: clamp(2.2rem, 4.2vw, 3.4rem);
+      line-height: 1.2;
+    }
+
+    .nav-link:hover {
+      transform: translateX(25px);
+    }
   }
 
   @media (max-width: 768px) {
@@ -2735,18 +2799,18 @@
 
     .nav-container {
       position: absolute;
-      top: 90px;
-      left: 7.5%;
-      width: 85%;
-      height: calc(100% - 110px); /* Positioned below header area, leaving room at bottom */
+      top: 85px;
+      left: 5%;
+      width: 90%;
+      height: calc(100% - 100px); /* Positioned below header area, leaving room at bottom */
       flex-direction: column;
       align-items: flex-start;
       justify-content: flex-start;
-      gap: 2.5rem;
+      gap: 2rem;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch; /* Smooth scroll on iOS */
       padding-top: 1rem;
-      padding-bottom: 2rem;
+      padding-bottom: 3rem;
       scrollbar-width: none; /* Hide scrollbar for Firefox */
       -ms-overflow-style: none; /* Hide scrollbar for IE */
     }
@@ -2775,11 +2839,23 @@
     
     .nav-links {
       width: 100%;
-      gap: 1.5rem;
+      gap: 1.1rem;
     }
     
+    .nav-item {
+      width: 100%;
+      overflow: hidden;
+      padding-top: 4px;
+      padding-bottom: 6px;
+      padding-right: 0;
+      margin-right: 0;
+    }
+
     .nav-link {
-      font-size: clamp(2.2rem, 7vw, 3.2rem);
+      font-size: clamp(1.8rem, 5.5vw, 2.6rem);
+      line-height: 1.25;
+      white-space: normal; /* Ensure text never overflows screen boundaries */
+      word-break: break-word;
     }
     
     .nav-link:hover {
@@ -2788,10 +2864,10 @@
     
     .nav-info {
       flex-direction: column;
-      gap: 2rem;
+      gap: 1.8rem;
       padding-bottom: 0;
       width: 100%;
-      margin-top: 1.5rem;
+      margin-top: 1.2rem;
     }
     
     .nav-info-col {
@@ -2805,6 +2881,27 @@
   }
 
   @media (max-width: 480px) {
+    .nav-container {
+      top: 75px;
+      left: 4%;
+      width: 92%;
+      height: calc(100% - 90px);
+      gap: 1.5rem;
+    }
+
+    .nav-links {
+      gap: 0.9rem;
+    }
+
+    .nav-link {
+      font-size: clamp(1.5rem, 6.5vw, 2.1rem);
+      line-height: 1.25;
+    }
+
+    .nav-link::before {
+      display: none; /* Hide data index prefix on small screens to save space */
+    }
+
     /* Philosophy card paddings on extra small mobile */
     .about-grid-item {
       padding: 2.2rem 1.5rem;
