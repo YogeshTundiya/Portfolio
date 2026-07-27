@@ -6,60 +6,49 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Yogesh Tundiya | Devlog Journal & Technical Writeups</title>
 
-  <!-- SEO Meta Tags -->
   <meta name="description" content="Read the daily devlog journal, code optimizations, and in-depth engineering writeups by Yogesh Tundiya, Creative Developer based in India.">
   <meta name="keywords" content="Yogesh Tundiya Blog, Devlog, Daily Journal, Technical Writing, GSAP CSS, ML Pipelines Python, Solidity Security, GMIU Gujarat">
   <meta name="author" content="Yogesh Tundiya">
   <meta name="robots" content="index, follow">
 
-  <!-- GEO Meta Tags (Gujarat, India) -->
   <meta name="geo.region" content="IN-GJ">
   <meta name="geo.placename" content="Bhavnagar, Gujarat, India">
   <meta name="geo.position" content="21.7645;72.1519">
   <meta name="ICBM" content="21.7645, 72.1519">
 
-  <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://yogesh-tundiya.vercel.app/blog.html">
   <meta property="og:title" content="Yogesh Tundiya | Devlog Journal & Technical Writeups">
   <meta property="og:description" content="Daily coding updates, system optimization fixes, and deep-dive technical articles on frontend design, machine learning, and blockchain.">
   <meta property="og:image" content="https://yogesh-tundiya.vercel.app/assets/WhatsAppImage2026-05-26at6.05.23PM.png">
 
-  <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="https://yogesh-tundiya.vercel.app/blog.html">
   <meta name="twitter:title" content="Yogesh Tundiya | Devlog Journal & Technical Writeups">
   <meta name="twitter:description" content="Daily coding updates, system optimization fixes, and deep-dive technical articles on frontend design, machine learning, and blockchain.">
   <meta name="twitter:image" content="https://yogesh-tundiya.vercel.app/assets/WhatsAppImage2026-05-26at6.05.23PM.png">
 
-  <!-- Canonical URL -->
   <link rel="canonical" href="https://yogesh-tundiya.vercel.app/blog.html">
 
-  <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
-  <!-- Preconnect to Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=Syne:wght@700;800&display=swap" rel="stylesheet">
 
-  <!-- Stylesheet -->
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body class="blog-page-body">
 
-  <!-- Ambient Canvas Background -->
   <canvas id="ambient-canvas"></canvas>
 
-  <!-- Custom Cursor -->
   <div class="custom-cursor" id="custom-cursor">
     <div class="cursor-dot"></div>
     <div class="cursor-circle"></div>
     <span class="cursor-text" id="cursor-text"></span>
   </div>
 
-  <!-- Screen Preloader -->
   <div class="preloader" id="preloader">
     <div class="preloader-bg">
       <div class="preloader-panel"></div>
@@ -74,7 +63,6 @@
     </div>
   </div>
 
-  <!-- Global Header -->
   <header class="header" id="main-header">
     <div class="header-logo" id="header-logo">
       <a href="index.html" class="logo-link">
@@ -106,7 +94,6 @@
     </div>
   </header>
 
-  <!-- Navigation Menu Overlay -->
   <div class="nav-overlay" id="nav-overlay" data-lenis-prevent>
     <div class="nav-overlay-bg"></div>
     <div class="nav-container">
@@ -134,14 +121,11 @@
     </div>
   </div>
 
-  <!-- Main Scroll Container -->
   <main class="main-content" id="main-content">
 
-    <!-- Split-Screen Journal Section -->
     <section class="section blog-split-section">
       <div class="blog-split-container">
         
-        <!-- Left Panel: Sidebar Info & Search (Sticky) -->
         <aside class="blog-sidebar">
           <div class="blog-sidebar-sticky">
             <div class="blog-sidebar-header">
@@ -164,7 +148,6 @@
               Daily developer updates, algorithmic discoveries, and detailed research notes. Filtering static design frameworks into interactive codebases.
             </p>
 
-            <!-- Search & Filters Container -->
             <div class="blog-controls">
               <div class="blog-search-wrapper">
                 <input type="text" id="blog-search" class="blog-search-input" placeholder="SEARCH LOGS...">
@@ -189,11 +172,9 @@
           </div>
         </aside>
 
-        <!-- Right Panel: Devlog Timeline Feed (Scrolling) -->
         <div class="blog-feed">
           <div class="blog-feed-timeline" id="blog-grid">
             
-            <!-- Entry 1: Deep Read Article (Creative Dev) -->
             <article class="blog-card" data-category="frontend" data-post-type="article">
               <div class="blog-card-glow"></div>
               <div class="blog-card-meta">
@@ -206,7 +187,6 @@
                   Static interfaces fail to hold modern user attention. Learn how GSAP timelines, requestAnimationFrame loops, and hardware-accelerated CSS layers transform static layouts into immersive digital experiences.
                 </p>
                 
-                <!-- Hidden Full Content for Reader Overlay -->
                 <div class="hidden-article-content" style="display: none;">
                   <h2>The Shift to Fluid Motion</h2>
                   <p>In modern web design, standard static layouts are no longer enough to build user engagement. To capture interest, website interfaces must feel alive. Introducing organic motion parameters creates a dialogue between user interaction and layout response, improving task performance and brand recognition.</p>
@@ -238,7 +218,6 @@ tl.from(".title-row span", { y: 120, stagger: 0.1 })
               </div>
             </article>
 
-            <!-- Entry 2: Devlog Daily Update (AI-ML) -->
             <article class="blog-card" data-category="ai-ml" data-post-type="log">
               <div class="blog-card-glow"></div>
               <div class="blog-card-meta">
@@ -259,7 +238,6 @@ tl.from(".title-row span", { y: 120, stagger: 0.1 })
               </div>
             </article>
 
-            <!-- Entry 3: Deep Read Article (AI-ML) -->
             <article class="blog-card" data-category="ai-ml" data-post-type="article">
               <div class="blog-card-glow"></div>
               <div class="blog-card-meta">
@@ -272,7 +250,6 @@ tl.from(".title-row span", { y: 120, stagger: 0.1 })
                   An inside look at my sensor telemetry diagnostics pipeline: preprocessing high-frequency dataset inputs in Python, training Random Forest classifiers, and streaming coordinates to dashboards.
                 </p>
 
-                <!-- Hidden Full Content for Reader Overlay -->
                 <div class="hidden-article-content" style="display: none;">
                   <h2>The telemetry parsing challenge</h2>
                   <p>In modern industrial applications, reading and resolving anomalies from high-frequency hardware sensor streams is critical to prevent engine failure. My diagnostics pipeline parses raw telemetry inputs across active run sessions, tracking indicators such as heat thresholds, engine vibration frequency, and pressure variables.</p>
@@ -309,7 +286,6 @@ model.fit(X_train_scaled, y_train)</code></pre>
               </div>
             </article>
 
-            <!-- Entry 4: Devlog Daily Update (Blockchain) -->
             <article class="blog-card" data-category="web3" data-post-type="log">
               <div class="blog-card-glow"></div>
               <div class="blog-card-meta">
@@ -330,7 +306,6 @@ model.fit(X_train_scaled, y_train)</code></pre>
               </div>
             </article>
 
-            <!-- Entry 5: Deep Read Article (Blockchain) -->
             <article class="blog-card" data-category="web3" data-post-type="article">
               <div class="blog-card-glow"></div>
               <div class="blog-card-meta">
@@ -343,7 +318,6 @@ model.fit(X_train_scaled, y_train)</code></pre>
                   Immutable codes leave zero room for error. I break down checks-effects-interactions patterns, reentrancy attacks, and optimization techniques for minimizing EVM gas usage.
                 </p>
 
-                <!-- Hidden Full Content for Reader Overlay -->
                 <div class="hidden-article-content" style="display: none;">
                   <h2>The Immutable Challenge</h2>
                   <p>Deploying smart contracts to public blockchains (such as Ethereum) is irreversible. Once deployed, the code cannot be patched easily. Because smart contracts manage financial assets and tokens, logical vulnerabilities can lead to immediate exploit vectors. Auditing contract code prior to mainnet launch is vital.</p>
@@ -390,12 +364,10 @@ function withdraw(uint amount) public {
       </div>
     </section>
 
-    <!-- In-Depth Article Reader Overlay -->
     <div class="blog-reader-overlay" id="blog-reader" aria-hidden="true" data-lenis-prevent>
       <div class="blog-reader-backdrop" id="reader-backdrop"></div>
       
       <div class="reader-container" id="reader-container">
-        <!-- Close Button (Fixed at the top right of the modal container) -->
         <button class="reader-close-btn" id="reader-close-btn" aria-label="Close Reader">
           <span class="close-text">CLOSE</span>
           <div class="close-icon-circle">
@@ -404,14 +376,11 @@ function withdraw(uint amount) public {
           </div>
         </button>
 
-        <!-- Reader Reading Progress Bar -->
         <div class="reader-progress-track">
           <div class="reader-progress-bar" id="reader-progress-bar"></div>
         </div>
 
-        <!-- Reader Body Content -->
         <div class="reader-content-scroll" id="reader-scroll-wrapper" data-lenis-prevent>
-          <!-- Reader Header -->
           <header class="reader-header">
             <div class="reader-header-meta">
               <span class="reader-category" id="reader-meta-category">CATEGORY</span>
@@ -422,13 +391,11 @@ function withdraw(uint amount) public {
           </header>
 
           <div class="reader-body" id="reader-body-content">
-            <!-- Content gets loaded dynamically here -->
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Contact & Footer -->
     <section class="section contact" id="contact" style="border-top: 1px solid var(--color-border); padding-top: 5rem;">
       <div class="contact-container">
         <footer class="footer" style="border-top: none; padding-top: 0;">
@@ -462,14 +429,10 @@ function withdraw(uint amount) public {
 
   </main>
 
-  <!-- GSAP + ScrollTrigger -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <!-- AnimeJS Library -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
-  <!-- Lenis Smooth Scroll -->
   <script src="https://unpkg.com/@studio-freight/lenis@1.0.34/dist/lenis.min.js"></script>
-  <!-- Main Script -->
   <script src="main.js"></script>
 </body>
 
