@@ -1,0 +1,316 @@
+/* ==========================================================================
+   CONTACT SECTION — ELEVATED FOREGROUND SPREAD (STACKED OVER BY FOOTER)
+   ========================================================================== */
+
+.contactSection {
+  position: sticky;
+  top: var(--contact-sticky-top, 0px);
+  z-index: 3;
+  width: 100%;
+  background-color: #FFFFFF;
+  color: #0B0C0D;
+  padding: clamp(6.5rem, 11vw, 10.5rem) var(--studio-gutter) clamp(6.5rem, 10vw, 9.5rem);
+}
+
+.masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid rgba(51, 63, 72, 0.15);
+  margin-bottom: clamp(3rem, 6vw, 5.5rem);
+}
+
+.indexTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.orangeSquare {
+  width: 6px;
+  height: 6px;
+  background-color: #FA5F05;
+}
+
+.indexNum {
+  color: #0B0C0D;
+}
+
+.indexSlash {
+  color: #333F48;
+  opacity: 0.5;
+}
+
+.indexLabel {
+  color: #333F48;
+}
+
+.mastheadRight {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #605D5B;
+}
+
+.displayHeading {
+  font-family: var(--font-editorial);
+  font-size: clamp(2.5rem, 6.2vw, 6.4rem);
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  color: #0B0C0D;
+  max-width: 15ch;
+  margin: 0 0 clamp(3.5rem, 6.5vw, 6rem);
+}
+
+.orangeDot {
+  color: #FA5F05;
+}
+
+.contentGrid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(2rem, 3.5vw, 4rem);
+  align-items: start;
+}
+
+.directChannelCol {
+  grid-column: 1 / span 4;
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+}
+
+.channelBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid rgba(51, 63, 72, 0.14);
+}
+
+.channelLabel {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #333F48;
+}
+
+.emailLink {
+  font-family: var(--font-editorial);
+  font-size: clamp(1.05rem, 1.4vw, 1.3rem);
+  font-weight: 700;
+  color: #0B0C0D;
+  word-break: break-all;
+  transition: color 0.25s ease;
+}
+
+.emailLink:hover {
+  color: #FA5F05;
+}
+
+.copyBtn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.38rem 0.75rem;
+  border: 1px solid rgba(51, 63, 72, 0.2);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #333F48;
+  transition: border-color 0.25s ease, color 0.25s ease;
+}
+
+.copyBtn:hover,
+.copyBtnActive {
+  border-color: #FA5F05;
+  color: #FA5F05;
+}
+
+.channelValue {
+  font-size: 0.92rem;
+  line-height: 1.56;
+  color: #605D5B;
+  margin: 0;
+}
+
+.socialRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.4rem;
+}
+
+.socialAnchor {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #0B0C0D;
+  transition: color 0.25s ease;
+}
+
+.socialAnchor:hover {
+  color: #FA5F05;
+}
+
+/* Architectural Inquiry Form */
+.formCol {
+  grid-column: 6 / span 7;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 2.75rem;
+}
+
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem;
+}
+
+.fieldGroup {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.fieldFull {
+  grid-column: 1 / -1;
+}
+
+.fieldLabel {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #333F48;
+  margin-bottom: 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.fieldNum {
+  color: #FA5F05;
+  font-variant-numeric: tabular-nums;
+}
+
+.input {
+  width: 100%;
+  background: none;
+  border: none;
+  border-bottom: 1px solid rgba(51, 63, 72, 0.22);
+  padding: 0.85rem 0;
+  font-family: var(--font-sans);
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: #0B0C0D;
+}
+
+.input::placeholder {
+  color: rgba(96, 93, 91, 0.52);
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 112px;
+}
+
+.focusLine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background-color: #FA5F05;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.fieldGroup:focus-within .focusLine {
+  transform: scaleX(1);
+}
+
+.submitRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.submitBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1.1rem 2.2rem;
+  background-color: #0B0C0D;
+  color: #FFFFFF;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.submitBtn:hover:not(:disabled) {
+  background-color: #FA5F05;
+}
+
+.submitBtnSent {
+  background-color: #FA5F05;
+}
+
+.submitBtnError {
+  background-color: #b91c1c;
+}
+
+.responseNote {
+  font-size: 0.78rem;
+  color: #605D5B;
+}
+
+@media (max-width: 1024px) {
+  .contactSection {
+    position: relative;
+    top: auto;
+  }
+
+  .directChannelCol,
+  .formCol {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 767px) {
+  .masthead {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+  }
+
+  .fieldGrid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+}

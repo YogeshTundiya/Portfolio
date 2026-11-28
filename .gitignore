@@ -3,3 +3,9 @@
 .vscode/
 *.log
 .env
+.env*.local
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo

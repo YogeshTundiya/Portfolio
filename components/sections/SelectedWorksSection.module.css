@@ -1,0 +1,374 @@
+.worksSection {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  background-color: #FFFFFF;
+  color: #0B0C0D;
+  padding: clamp(6.5rem, 11vw, 11rem) var(--studio-gutter) clamp(4.5rem, 8vw, 7.5rem);
+  border-bottom: 1px solid rgba(51, 63, 72, 0.15);
+}
+
+.masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid rgba(51, 63, 72, 0.15);
+  margin-bottom: clamp(3rem, 6vw, 5.5rem);
+}
+
+.indexTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.orangeSquare {
+  width: 6px;
+  height: 6px;
+  background-color: #FA5F05;
+}
+
+.indexNum {
+  color: #0B0C0D;
+}
+
+.indexSlash {
+  color: #333F48;
+  opacity: 0.5;
+}
+
+.indexLabel {
+  color: #333F48;
+}
+
+.mastheadMeta {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #605D5B;
+  font-variant-numeric: tabular-nums;
+}
+
+.headerGrid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(1.5rem, 3vw, 3rem);
+  align-items: end;
+  margin-bottom: clamp(4.5rem, 8vw, 7.5rem);
+}
+
+.headingCol {
+  grid-column: 1 / span 8;
+}
+
+.displayHeading {
+  font-family: var(--font-editorial);
+  font-size: clamp(2.8rem, 6.8vw, 6.8rem);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  color: #0B0C0D;
+  margin: 0;
+}
+
+.orangeDot {
+  color: #FA5F05;
+}
+
+.headerLead {
+  grid-column: 9 / span 4;
+  font-size: 0.95rem;
+  line-height: 1.62;
+  color: #605D5B;
+  margin: 0;
+  border-left: 1px solid #0B0C0D;
+  padding-left: 1.25rem;
+}
+
+/* ==========================================================================
+   EXHIBIT 01 — FLAGSHIP WIDE SPREAD (AEROSENS)
+   ========================================================================== */
+
+.flagshipSpread {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(1.75rem, 3vw, 3.25rem);
+  align-items: stretch;
+  padding-bottom: clamp(5rem, 9vw, 8.5rem);
+  border-bottom: 1px solid rgba(51, 63, 72, 0.15);
+  margin-bottom: clamp(5rem, 9vw, 8.5rem);
+}
+
+.flagshipMediaCol {
+  grid-column: 1 / span 8;
+}
+
+.flagshipInfoCol {
+  grid-column: 9 / span 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+/* ==========================================================================
+   EXHIBITS 02 & 03 — ASYMMETRIC STAGGERED GALLERY SPREAD
+   ========================================================================== */
+
+.dualSpread {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(1.5rem, 2.5vw, 2.5rem);
+  row-gap: 4.5rem;
+  align-items: start;
+  padding-bottom: clamp(5rem, 9vw, 8.5rem);
+  border-bottom: 1px solid rgba(51, 63, 72, 0.15);
+  margin-bottom: clamp(5rem, 9vw, 8.5rem);
+}
+
+.dualLeft {
+  grid-column: 1 / span 6;
+  display: flex;
+  flex-direction: column;
+  gap: 1.85rem;
+}
+
+.dualRight {
+  grid-column: 8 / span 5;
+  margin-top: clamp(0rem, 9vw, 8.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1.85rem;
+}
+
+/* ==========================================================================
+   EXHIBIT 04 — HORIZONTAL REVERSE EDITORIAL FEATURE (IDOCX)
+   ========================================================================== */
+
+.reverseSpread {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(1.75rem, 3vw, 3.25rem);
+  align-items: center;
+}
+
+.reverseInfoCol {
+  grid-column: 1 / span 5;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.reverseMediaCol {
+  grid-column: 6 / span 7;
+}
+
+/* ==========================================================================
+   SHARED PROJECT MEDIA & DOSSIER PRIMITIVES
+   ========================================================================== */
+
+.projectLink {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+.mediaViewport {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background-color: #0B0C0D;
+  border: 1px solid rgba(51, 63, 72, 0.14);
+  will-change: clip-path;
+}
+
+.ratioWide {
+  aspect-ratio: 16 / 10.5;
+}
+
+.ratioEditorial {
+  aspect-ratio: 4 / 3.45;
+}
+
+.ratioTall {
+  aspect-ratio: 4 / 3.9;
+}
+
+.projectImage {
+  width: 100%;
+  height: 114%;
+  object-fit: cover;
+  scale: 1;
+  will-change: transform, scale;
+  transition: scale 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.projectTrigger:hover .projectImage {
+  scale: 1.045;
+}
+
+.mediaCornerBadge {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 2;
+  background-color: rgba(11, 12, 13, 0.84);
+  color: #F6F6F6;
+  padding: 0.38rem 0.7rem;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.badgeDot {
+  width: 5px;
+  height: 5px;
+  background-color: #FA5F05;
+}
+
+.dossierTop {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #333F48;
+  font-variant-numeric: tabular-nums;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid rgba(51, 63, 72, 0.14);
+}
+
+.projectNum {
+  color: #FA5F05;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.projectTitle {
+  font-family: var(--font-editorial);
+  font-size: clamp(1.85rem, 3vw, 2.85rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: #0B0C0D;
+  margin: 0;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s ease;
+}
+
+.projectTrigger:hover .projectTitle {
+  transform: translateX(6px);
+  color: #0B0C0D;
+}
+
+.titleArrow {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: #605D5B;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s ease;
+}
+
+.projectTrigger:hover .titleArrow {
+  transform: translate(4px, -4px);
+  color: #FA5F05;
+}
+
+.metricHighlight {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #0B0C0D;
+  background-color: #F6F6F6;
+  border-left: 2px solid #333F48;
+  padding: 0.48rem 0.85rem;
+  align-self: flex-start;
+}
+
+.projectDesc {
+  font-size: 0.96rem;
+  line-height: 1.64;
+  color: #605D5B;
+  margin: 0;
+}
+
+.archNote {
+  font-size: 0.84rem;
+  line-height: 1.56;
+  color: #333F48;
+  margin: 0;
+}
+
+.tagRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid rgba(51, 63, 72, 0.1);
+}
+
+.techTag {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #333F48;
+}
+
+@media (max-width: 1024px) {
+  .headingCol,
+  .headerLead,
+  .flagshipMediaCol,
+  .flagshipInfoCol,
+  .dualLeft,
+  .dualRight,
+  .reverseInfoCol,
+  .reverseMediaCol {
+    grid-column: 1 / -1;
+  }
+
+  .dualRight {
+    margin-top: 0;
+  }
+
+  .reverseMediaCol {
+    order: -1;
+  }
+}
+
+@media (max-width: 767px) {
+  .masthead {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+  }
+}

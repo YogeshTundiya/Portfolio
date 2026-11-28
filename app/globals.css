@@ -1,0 +1,683 @@
+﻿@import "tailwindcss/theme" layer(theme);
+@import "tailwindcss/utilities" layer(utilities);
+
+/* ==========================================================================
+   DESIGN SYSTEM — VIVID ORANGE & SWISS EDITORIAL STUDIO TOKENS
+   ========================================================================== */
+
+:root {
+  --color-bg: #F6F6F6;
+  --color-surface: #FFFFFF;
+  --color-text: #0B0C0D;
+  --color-text-subtle: #605D5B;
+  --color-azure: #333F48;
+  --color-accent: #FA5F05;
+  --color-accent-subtle: rgba(250, 95, 5, 0.08);
+  --color-border: rgba(51, 63, 72, 0.15);
+  --color-border-subtle: rgba(51, 63, 72, 0.08);
+  --color-preloader: #F6F6F6;
+
+  --studio-gutter: clamp(1.25rem, 3.5vw, 4.25rem);
+
+  --font-sans: var(--font-inter), "Inter", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, sans-serif;
+  --font-phil-body: var(--font-inter), "Inter", -apple-system,
+    BlinkMacSystemFont, sans-serif;
+  --font-display: var(--font-syne), "Syne", sans-serif;
+  --font-editorial: var(--font-phil-display), "Manrope", sans-serif;
+
+  --transition-smooth: all 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-fast: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent !important;
+  -webkit-touch-callout: none;
+}
+
+a,
+button,
+.nav-link,
+.nav-item,
+.nav-toggle,
+.status-pill,
+.logo-link,
+.magnetic-item,
+.preloader,
+.cursor-dot {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+input,
+textarea,
+blockquote,
+article {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+::selection {
+  background-color: #FA5F05;
+  color: #FFFFFF;
+}
+
+a:focus,
+button:focus,
+input:focus,
+textarea:focus {
+  outline: none;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #FA5F05;
+  outline-offset: 4px;
+}
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: #333F48 #F6F6F6;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  overflow-x: clip;
+  min-block-size: 100dvb;
+  position: relative;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+body.reader-open,
+body.menu-open {
+  overflow: hidden !important;
+}
+
+a,
+button {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  background: none;
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* Hide OS cursor only when fine-pointer orbital cursor is active; preserve native text & form cursors */
+@media (pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html.has-orbital-cursor,
+  html.has-orbital-cursor body,
+  html.has-orbital-cursor a,
+  html.has-orbital-cursor button,
+  html.has-orbital-cursor [role="button"] {
+    cursor: none;
+  }
+
+  html.has-orbital-cursor input:not([type="submit"]):not([type="button"]):not([type="reset"]),
+  html.has-orbital-cursor textarea,
+  html.has-orbital-cursor [contenteditable="true"] {
+    cursor: text !important;
+  }
+
+  html.has-orbital-cursor select,
+  html.has-orbital-cursor option {
+    cursor: pointer !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(51, 63, 72, 0.3);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent);
+}
+
+/* Custom cursor layers live in components/ui/CustomCursor.module.css */
+
+/* ==========================================================================
+   PRELOADER — PAPER WHITE + VIVID ORANGE FILL
+   ========================================================================== */
+
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: var(--color-bg);
+}
+
+.preloader-bg {
+  position: absolute;
+  inset: 0;
+}
+
+.preloader-panel {
+  background-color: var(--color-bg);
+  width: 100%;
+  height: 100%;
+  transform-origin: bottom center;
+}
+
+.preloader-content {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  padding: 0 24px;
+}
+
+.preloader-word-wrapper {
+  overflow: visible;
+  height: clamp(2.2rem, 8.5vw, 6.5rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.preloader-word {
+  position: relative;
+  display: inline-block;
+  font-family: var(--font-editorial);
+  font-size: clamp(2.2rem, 8.5vw, 6.5rem);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.liquid-text-bg {
+  color: rgba(51, 63, 72, 0.14);
+  display: block;
+}
+
+.liquid-text-fg {
+  color: #0B0C0D;
+  position: absolute;
+  inset: 0;
+  display: block;
+  clip-path: inset(100% 0px 0px 0px);
+  transition: clip-path 0.1s ease-out;
+}
+
+.preloader-progress-line {
+  width: 140px;
+  height: 2px;
+  background-color: rgba(51, 63, 72, 0.12);
+  position: relative;
+  overflow: hidden;
+  margin: 10px 0;
+}
+
+.preloader-progress-line::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: var(--progress-width, 0%);
+  background-color: #FA5F05;
+  transition: width 0.1s ease-out;
+}
+
+.preloader-counter-wrapper {
+  overflow: hidden;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.preloader-counter {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  font-variant-numeric: tabular-nums;
+  color: #FA5F05;
+}
+
+/* ==========================================================================
+   FULL-WIDTH HEADER & EDITORIAL NAVIGATION OVERLAY
+   ========================================================================== */
+
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.35rem var(--studio-gutter);
+  color: var(--color-text);
+  z-index: 120;
+  border-bottom: 1px solid transparent;
+  transition: background-color 0.45s ease, padding 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.45s ease;
+}
+
+.header.scrolled {
+  background-color: rgba(246, 246, 246, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-border);
+  padding: 0.95rem var(--studio-gutter);
+}
+
+.logo-link {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+  font-family: var(--font-display);
+}
+
+.logo-bold {
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: 0.03em;
+  color: #0B0C0D;
+}
+
+.logo-orange-dot {
+  color: #FA5F05;
+}
+
+.logo-light {
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: var(--color-text-subtle);
+  margin-top: 3px;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border: 1px solid var(--color-border);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--color-azure);
+  background-color: rgba(255, 255, 255, 0.65);
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  background-color: #FA5F05;
+  border-radius: 50%;
+  position: relative;
+}
+
+.status-dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 1px solid #FA5F05;
+  border-radius: 50%;
+  animation: studioPulse 2.2s infinite;
+}
+
+@keyframes studioPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 2.5rem;
+}
+
+.header-logo,
+.local-time,
+.status-pill {
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+body.menu-open .local-time,
+body.menu-open .status-pill {
+  opacity: 0 !important;
+  transform: translateY(-8px);
+  pointer-events: none;
+}
+
+.local-time {
+  display: flex;
+  flex-direction: column;
+  font-size: 10px;
+  line-height: 1.35;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.time-label {
+  color: var(--color-text-subtle);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  font-size: 9px;
+}
+
+.time-value {
+  font-weight: 700;
+  color: var(--color-text);
+  letter-spacing: 0.05em;
+}
+
+.nav-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 125;
+  padding: 4px 0;
+}
+
+.nav-toggle-text {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--color-text);
+  transition: color 0.25s ease;
+}
+
+.nav-toggle:hover .nav-toggle-text {
+  color: #FA5F05;
+}
+
+.nav-toggle-burger {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 24px;
+}
+
+.burger-line {
+  width: 100%;
+  height: 1.5px;
+  background-color: var(--color-text);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.25s ease;
+  transform-origin: center;
+}
+
+.nav-toggle:hover .burger-line,
+.burger-open .burger-line {
+  background-color: #FA5F05;
+}
+
+.burger-open .burger-line.line-1 {
+  transform: translateY(3.75px) rotate(45deg);
+}
+
+.burger-open .burger-line.line-2 {
+  transform: translateY(-3.75px) rotate(-45deg);
+}
+
+@media (max-width: 991px) {
+  .header-center,
+  .local-time {
+    display: none !important;
+  }
+}
+
+/* Full-Width Editorial Navigation Overlay */
+.nav-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0s linear 0.75s;
+}
+
+.nav-overlay-bg {
+  position: absolute;
+  inset: 0;
+  background-color: #F6F6F6;
+  border-bottom: 1px solid var(--color-border);
+  transform: translateY(-100%);
+  transition: transform 0.75s cubic-bezier(0.85, 0, 0.15, 1);
+}
+
+.nav-container {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-height: 100dvh;
+  overflow-y: auto;
+  padding: 6.5rem var(--studio-gutter) 3rem;
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 4rem;
+  align-items: end;
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.nav-overlay.active {
+  pointer-events: auto;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.nav-overlay.active .nav-overlay-bg {
+  transform: translateY(0);
+}
+
+.nav-overlay.active .nav-container {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.28s,
+    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.28s;
+}
+
+.nav-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 3rem;
+  row-gap: 0.65rem;
+}
+
+.nav-item {
+  overflow: hidden;
+  border-bottom: 1px solid var(--color-border-subtle);
+  padding: 0.45rem 0;
+}
+
+.nav-link {
+  font-family: var(--font-editorial);
+  font-size: clamp(1.5rem, 2.9vw, 3.1rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.85rem;
+  color: #0B0C0D;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s ease;
+}
+
+.nav-link::before {
+  content: attr(data-index);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #FA5F05;
+  font-variant-numeric: tabular-nums;
+}
+
+.nav-link:hover {
+  transform: translateX(12px);
+  color: #FA5F05;
+}
+
+.nav-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  border-left: 1px solid var(--color-border);
+  padding-left: 2.5rem;
+}
+
+.nav-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.nav-info-col h4 {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--color-azure);
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+
+.nav-info-col a {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: #0B0C0D;
+  transition: color 0.25s ease, transform 0.25s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  align-self: flex-start;
+}
+
+.nav-info-col a:hover {
+  color: #FA5F05;
+}
+
+.nav-location-meta {
+  font-size: 0.78rem;
+  color: var(--color-text-subtle);
+}
+
+@media (max-width: 900px) {
+  .nav-overlay {
+    align-items: flex-start;
+  }
+  .nav-container {
+    grid-template-columns: 1fr;
+    height: 100dvh;
+    overflow-y: auto;
+    padding-top: 5.5rem;
+    gap: 2.5rem;
+    align-items: start;
+  }
+  .nav-links {
+    grid-template-columns: 1fr;
+    row-gap: 0.35rem;
+  }
+  .nav-info {
+    border-left: none;
+    border-top: 1px solid var(--color-border);
+    padding-left: 0;
+    padding-top: 1.75rem;
+  }
+}
+
+/* ==========================================================================
+   FLOATING HOVER PREVIEW PLATE (ARCHIVE CRAFTS)
+   ========================================================================== */
+
+.services-hover-image-container {
+  position: fixed;
+  width: 320px;
+  height: 210px;
+  pointer-events: none;
+  z-index: 80;
+  overflow: hidden;
+  border: 1px solid rgba(11, 12, 13, 0.14);
+  background-color: #0B0C0D;
+  box-shadow: 0 22px 48px rgba(11, 12, 13, 0.16);
+  opacity: 0;
+  transform: translate3d(0, -50%, 0) scale(0.92);
+  transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.services-hover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 1024px) {
+  .services-hover-image-container {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   MAIN CONTENT CONTAINER (HERO STYLED IN HeroSection.module.css)
+   ========================================================================== */
+
+.main-content {
+  position: relative;
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-dot::after {
+    animation: none;
+    display: none;
+  }
+  .nav-overlay-bg,
+  .nav-container {
+    transition: none !important;
+  }
+}

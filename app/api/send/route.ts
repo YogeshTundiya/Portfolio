@@ -1,71 +1,60 @@
-// api/send.js
-export default async function handler(req, res) {
-  // CORS Headers
-  res.setHeader('Access-Control-Allow-Credentials', true);
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT');
-  res.setHeader(
-    'Access-Control-Allow-Headers',
-    'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version'
-  );
+import { NextRequest, NextResponse } from "next/server";
 
-  if (req.method === 'OPTIONS') {
-    res.status(200).end();
-    return;
+const corsHeaders = {
+  "Access-Control-Allow-Credentials": "true",
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET,OPTIONS,PATCH,DELETE,POST,PUT",
+  "Access-Control-Allow-Headers":
+    "X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version",
+};
+
+export async function OPTIONS() {
+  return new NextResponse(null, { status: 200, headers: corsHeaders });
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+export async function POST(req: NextRequest) {
+  let body: Record<string, unknown> = {};
+  try {
+    body = await req.json();
+  } catch {
+    body = {};
   }
 
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method Not Allowed' });
-  }
-
-  let body = req.body;
-  if (typeof body === 'string') {
-    try {
-      body = JSON.parse(body);
-    } catch (e) {
-      body = {};
-    }
-  } else if (!body || Object.keys(body).length === 0) {
-    try {
-      const buffers = [];
-      for await (const chunk of req) {
-        buffers.push(chunk);
-      }
-      const rawBody = Buffer.concat(buffers).toString();
-      body = JSON.parse(rawBody);
-    } catch (e) {
-      body = {};
-    }
-  }
-
-  const { name, email, message } = body || {};
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+  const email = typeof body.email === "string" ? body.email.trim() : "";
+  const message = typeof body.message === "string" ? body.message.trim() : "";
 
   if (!name || !email || !message) {
-    return res.status(400).json({ error: 'Name, Email, and Message are required' });
+    return NextResponse.json(
+      { error: "Name, Email, and Message are required" },
+      { status: 400, headers: corsHeaders }
+    );
   }
 
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
-    return res.status(500).json({ error: 'Resend API key is not configured' });
+    return NextResponse.json(
+      { error: "Resend API key is not configured" },
+      { status: 500, headers: corsHeaders }
+    );
   }
 
-  const dateString = new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }) + ' (IST)';
-
-  // Escaping simple HTML entities to prevent HTML injection in email content
-  const escapeHtml = (text) => {
-    return text
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#039;");
-  };
+  const dateString =
+    new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }) + " (IST)";
 
   const escapedName = escapeHtml(name);
   const escapedEmail = escapeHtml(email);
   const escapedMessage = escapeHtml(message);
 
-  // 1. Notification Email (to Yogesh)
   const adminHtml = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -78,7 +67,6 @@ export default async function handler(req, res) {
 <tr>
 <td align="center">
 <table width="640" cellpadding="0" cellspacing="0" style="max-width:640px;background:#ffffff;margin:40px auto;border-radius:24px;overflow:hidden;border:1px solid #e3e3de;">
-  <!-- Header -->
   <tr>
     <td style="padding:30px 40px;">
       <table width="100%">
@@ -87,7 +75,7 @@ export default async function handler(req, res) {
             PORTFOLIO
           </td>
           <td align="right">
-            <span style="font-size:11px;background:#e8ecfe;padding:10px 18px;border-radius:30px;color:#2b50f7;border:1px solid #2b50f7;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">
+            <span style="font-size:11px;background:#FFF3EC;padding:10px 18px;border-radius:4px;color:#FA5F05;border:1px solid #FA5F05;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">
               ● New Client Inquiry
             </span>
           </td>
@@ -95,7 +83,6 @@ export default async function handler(req, res) {
       </table>
     </td>
   </tr>
-  <!-- Hero -->
   <tr>
     <td align="center" style="padding:20px 40px 10px;">
       <div style="font-size:80px;font-weight:900;line-height:1;color:#ececec;letter-spacing:8px;">
@@ -104,7 +91,6 @@ export default async function handler(req, res) {
       <img src="https://yogesh-tundiya.vercel.app/assets/My.png" width="280" style="display:block;margin-top:-70px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,0.05);" alt="Yogesh Tundiya">
     </td>
   </tr>
-  <!-- Content -->
   <tr>
     <td align="center" style="padding:10px 50px 20px;">
       <div style="font-size:12px;letter-spacing:3px;font-weight:bold;color:#7a7a72;text-transform:uppercase;margin-bottom:20px;">
@@ -113,37 +99,33 @@ export default async function handler(req, res) {
       <h1 style="font-size:36px;line-height:44px;color:#1c1c1a;margin:0;font-weight:800;">
         New Lead from ${escapedName}
       </h1>
-      
       <table width="100%" cellpadding="0" cellspacing="0" style="margin-top:25px;text-align:left;font-size:14px;line-height:24px;color:#1c1c1a;">
         <tr>
           <td style="padding:10px 0;border-bottom:1px solid #f0f0eb;color:#7a7a72;width:30%;font-weight:600;">Client Name:</td>
           <td style="padding:10px 0;border-bottom:1px solid #f0f0eb;font-weight:500;">${escapedName}</td>
         </tr>
         <tr>
-          <td style="padding:10px 0;border-bottom:1px solid #f0f0eb;color:#7a7a72;font-weight:600;">Client Email:</td>
-          <td style="padding:10px 0;border-bottom:1px solid #f0f0eb;font-weight:500;"><a href="mailto:${escapedEmail}" style="color:#2b50f7;text-decoration:none;">${escapedEmail}</a></td>
+          <td style="padding:10px 0;border-bottom:1px solid #f0f0eb;color:#605D5B;font-weight:600;">Client Email:</td>
+          <td style="padding:10px 0;border-bottom:1px solid #f0f0eb;font-weight:500;"><a href="mailto:${escapedEmail}" style="color:#FA5F05;text-decoration:none;">${escapedEmail}</a></td>
         </tr>
         <tr>
-          <td style="padding:10px 0;border-bottom:1px solid #f0f0eb;color:#7a7a72;font-weight:600;">Submitted At:</td>
+          <td style="padding:10px 0;border-bottom:1px solid #f0f0eb;color:#605D5B;font-weight:600;">Submitted At:</td>
           <td style="padding:10px 0;border-bottom:1px solid #f0f0eb;font-weight:500;">${dateString}</td>
         </tr>
       </table>
-
-      <p style="font-size:15px;line-height:26px;color:#1c1c1a;margin-top:25px;text-align:left;background:#f9f9f6;border-left:3px solid #2b50f7;padding:20px;border-radius:0 8px 8px 0;">
+      <p style="font-size:15px;line-height:26px;color:#0B0C0D;margin-top:25px;text-align:left;background:#F6F6F6;border-left:3px solid #FA5F05;padding:20px;">
         <strong>Project Brief:</strong><br>
         "${escapedMessage}"
       </p>
     </td>
   </tr>
-  <!-- CTA -->
   <tr>
     <td align="center" style="padding:10px 40px 40px;">
-      <a href="mailto:${escapedEmail}" style="display:inline-block;background:#2b50f7;color:#ffffff;text-decoration:none;padding:18px 42px;border-radius:30px;font-weight:bold;letter-spacing:1px;font-size:13px;text-transform:uppercase;box-shadow:0 4px 12px rgba(43,80,247,0.25);">
+      <a href="mailto:${escapedEmail}" style="display:inline-block;background:#0B0C0D;color:#ffffff;text-decoration:none;padding:18px 42px;font-weight:bold;letter-spacing:1px;font-size:13px;text-transform:uppercase;">
         Reply to ${escapedName}
       </a>
     </td>
   </tr>
-  <!-- Footer -->
   <tr>
     <td align="center" style="padding:35px;background:#f9f9f6;font-size:12px;color:#7a7a72;border-top:1px solid #e3e3de;">
       This notification was sent from your portfolio contact form.<br><br>
@@ -157,7 +139,6 @@ export default async function handler(req, res) {
 </body>
 </html>`;
 
-  // 2. Auto-Reply Email (to Client)
   const clientHtml = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -170,7 +151,6 @@ export default async function handler(req, res) {
 <tr>
 <td align="center">
 <table width="640" cellpadding="0" cellspacing="0" style="max-width:640px;background:#ffffff;margin:40px auto;border-radius:24px;overflow:hidden;border:1px solid #e3e3de;">
-  <!-- Header -->
   <tr>
     <td style="padding:30px 40px;">
       <table width="100%">
@@ -179,7 +159,7 @@ export default async function handler(req, res) {
             PORTFOLIO
           </td>
           <td align="right">
-            <span style="font-size:11px;background:#e8ecfe;padding:10px 18px;border-radius:30px;color:#2b50f7;border:1px solid #2b50f7;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">
+            <span style="font-size:11px;background:#FFF3EC;padding:10px 18px;border-radius:4px;color:#FA5F05;border:1px solid #FA5F05;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">
               ● Available for Freelance
             </span>
           </td>
@@ -187,7 +167,6 @@ export default async function handler(req, res) {
       </table>
     </td>
   </tr>
-  <!-- Hero -->
   <tr>
     <td align="center" style="padding:20px 40px 10px;">
       <div style="font-size:80px;font-weight:900;line-height:1;color:#ececec;letter-spacing:8px;">
@@ -196,7 +175,6 @@ export default async function handler(req, res) {
       <img src="https://yogesh-tundiya.vercel.app/assets/My.png" width="280" style="display:block;margin-top:-70px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,0.05);" alt="Yogesh Tundiya">
     </td>
   </tr>
-  <!-- Content -->
   <tr>
     <td align="center" style="padding:10px 50px 20px;">
       <div style="font-size:12px;letter-spacing:3px;font-weight:bold;color:#7a7a72;text-transform:uppercase;margin-bottom:20px;">
@@ -205,53 +183,49 @@ export default async function handler(req, res) {
       <h1 style="font-size:36px;line-height:44px;color:#1c1c1a;margin:0;font-weight:800;">
         Thank You for Reaching Out!
       </h1>
-      <p style="font-size:16px;line-height:28px;color:#7a7a72;margin-top:20px;max-width:480px;text-align:left;background:#f9f9f6;border-left:3px solid #2b50f7;padding:20px;border-radius:0 8px 8px 0;">
+      <p style="font-size:16px;line-height:28px;color:#605D5B;margin-top:20px;max-width:480px;text-align:left;background:#F6F6F6;border-left:3px solid #FA5F05;padding:20px;">
         <strong>Hello ${escapedName},</strong><br><br>
-        I have received your project inquiry and message brief. I'm excited to learn more about what you're crafting! I will review the details and get back to you within 24 to 48 hours.<br><br>
+        I have received your project inquiry and message brief. I will review the details and get back to you within 24 to 48 hours.<br><br>
         <strong>Your Project Brief:</strong><br>
         "${escapedMessage}"
       </p>
     </td>
   </tr>
-  <!-- CTA -->
   <tr>
     <td align="center" style="padding:10px 40px 40px;">
-      <a href="https://yogesh-tundiya.vercel.app/" style="display:inline-block;background:#2b50f7;color:#ffffff;text-decoration:none;padding:18px 42px;border-radius:30px;font-weight:bold;letter-spacing:1px;font-size:13px;text-transform:uppercase;box-shadow:0 4px 12px rgba(43,80,247,0.25);">
+      <a href="https://yogesh-tundiya.vercel.app/" style="display:inline-block;background:#0B0C0D;color:#ffffff;text-decoration:none;padding:18px 42px;font-weight:bold;letter-spacing:1px;font-size:13px;text-transform:uppercase;">
         Visit Portfolio
       </a>
     </td>
   </tr>
-  <!-- Divider -->
   <tr>
     <td style="padding:0 40px;">
       <hr style="border:none;border-top:1px solid #e3e3de;">
     </td>
   </tr>
-  <!-- Skills / Stats -->
   <tr>
     <td style="padding:35px 40px;">
       <table width="100%">
         <tr>
           <td align="center">
-            <div style="font-size:24px;font-weight:800;color:#1c1c1a;">B.Tech</div>
-            <div style="font-size:12px;color:#7a7a72;margin-top:4px;">Computer Science</div>
+            <div style="font-size:24px;font-weight:800;color:#0B0C0D;">B.Tech</div>
+            <div style="font-size:12px;color:#605D5B;margin-top:4px;">Information Technology</div>
           </td>
           <td align="center">
-            <div style="font-size:24px;font-weight:800;color:#1c1c1a;">15+</div>
-            <div style="font-size:12px;color:#7a7a72;margin-top:4px;">Crafts Completed</div>
+            <div style="font-size:24px;font-weight:800;color:#0B0C0D;">8+</div>
+            <div style="font-size:12px;color:#605D5B;margin-top:4px;">Shipped Systems</div>
           </td>
           <td align="center">
-            <div style="font-size:24px;font-weight:800;color:#1c1c1a;">100%</div>
-            <div style="font-size:12px;color:#7a7a72;margin-top:4px;">Clean & Fluid Code</div>
+            <div style="font-size:24px;font-weight:800;color:#0B0C0D;">IND</div>
+            <div style="font-size:12px;color:#605D5B;margin-top:4px;">Gujarat, India</div>
           </td>
         </tr>
       </table>
     </td>
   </tr>
-  <!-- Footer -->
   <tr>
-    <td align="center" style="padding:35px;background:#f9f9f6;font-size:12px;color:#7a7a72;border-top:1px solid #e3e3de;">
-      This auto-reply was generated from the contact form on <a href="https://yogesh-tundiya.vercel.app/" style="color:#2b50f7;text-decoration:none;font-weight:600;">yogesh-tundiya.vercel.app</a>.<br><br>
+    <td align="center" style="padding:35px;background:#F6F6F6;font-size:12px;color:#605D5B;border-top:1px solid #e3e3de;">
+      This auto-reply was generated from the contact form on <a href="https://yogesh-tundiya.vercel.app/" style="color:#FA5F05;text-decoration:none;font-weight:600;">yogesh-tundiya.vercel.app</a>.<br><br>
       &copy; 2026 Yogesh Tundiya. All rights reserved.
     </td>
   </tr>
@@ -263,16 +237,15 @@ export default async function handler(req, res) {
 </html>`;
 
   try {
-    // 1. Send Email to Admin (Yogesh)
-    const adminEmailRes = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
+    const adminEmailRes = await fetch("https://api.resend.com/emails", {
+      method: "POST",
       headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: 'Portfolio Contact <onboarding@resend.dev>',
-        to: 'yogeshtundiya945@gmail.com',
+        from: "Portfolio Contact <onboarding@resend.dev>",
+        to: "yogeshtundiya945@gmail.com",
         subject: `[Inquiry] New project from ${escapedName}`,
         html: adminHtml,
       }),
@@ -280,34 +253,44 @@ export default async function handler(req, res) {
 
     const adminData = await adminEmailRes.json();
     if (!adminEmailRes.ok) {
-      throw new Error(`Failed to send notification: ${adminData.message || adminEmailRes.statusText}`);
+      throw new Error(
+        `Failed to send notification: ${adminData.message || adminEmailRes.statusText}`
+      );
     }
 
-    // 2. Send Email to Client (Auto-reply)
-    // NOTE: This will only work once you verify a custom domain in Resend.
-    // If you are using onboarding@resend.dev, Resend will block this and return a 403 error.
-    const clientEmailRes = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
+    const clientEmailRes = await fetch("https://api.resend.com/emails", {
+      method: "POST",
       headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: 'Yogesh Tundiya <onboarding@resend.dev>',
-        to: escapedEmail, // Sends directly to the client's email
+        from: "Yogesh Tundiya <onboarding@resend.dev>",
+        to: escapedEmail,
         subject: `Thank you for reaching out, ${escapedName}!`,
         html: clientHtml,
       }),
     });
 
-    const clientData = await clientEmailRes.json();
     if (!clientEmailRes.ok) {
-      console.error('Failed to send auto-reply to client:', clientData.message || clientEmailRes.statusText);
+      const clientData = await clientEmailRes.json();
+      console.error(
+        "Failed to send auto-reply to client:",
+        clientData.message || clientEmailRes.statusText
+      );
     }
 
-    return res.status(200).json({ success: true, message: 'Emails processed successfully' });
+    return NextResponse.json(
+      { success: true, message: "Emails processed successfully" },
+      { status: 200, headers: corsHeaders }
+    );
   } catch (err) {
-    console.error('Error sending email:', err);
-    return res.status(500).json({ error: err.message });
+    const errorMessage =
+      err instanceof Error ? err.message : "Failed to send email";
+    console.error("Error sending email:", errorMessage);
+    return NextResponse.json(
+      { error: errorMessage },
+      { status: 500, headers: corsHeaders }
+    );
   }
 }
