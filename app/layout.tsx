@@ -1,14 +1,9 @@
 import type { Metadata } from "next";
-import { inter, leagueGothic, manrope, syne } from "@/lib/fonts";
+import { inter, leagueGothic, manrope, syneLogo } from "@/lib/fonts";
 import { SmoothScroll } from "@/components/animations/SmoothScroll";
+import { InteractiveFieldCanvas } from "@/components/canvas/InteractiveFieldCanvas";
 import { CustomCursor } from "@/components/ui/CustomCursor";
-import { ServicesHoverPreview } from "@/components/ui/ServicesHoverPreview";
-import {
-  PRIMARY_SEO,
-  SITE_NAME,
-  SITE_URL,
-  buildPortfolioJsonLdGraph,
-} from "@/lib/seo";
+import { PRIMARY_SEO, SITE_NAME, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -22,7 +17,7 @@ export const metadata: Metadata = {
   keywords: PRIMARY_SEO.keywords,
   authors: [{ name: SITE_NAME, url: SITE_URL }],
   creator: SITE_NAME,
-  publisher: "Codex Infotech",
+  publisher: "CodeX Infotech",
   category: "technology",
   robots: {
     index: true,
@@ -51,6 +46,14 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: PRIMARY_SEO.title,
     description: PRIMARY_SEO.ogDescription,
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: PRIMARY_SEO.title,
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
@@ -58,10 +61,9 @@ export const metadata: Metadata = {
     creator: "@YTundiya",
     title: PRIMARY_SEO.title,
     description: PRIMARY_SEO.ogDescription,
+    images: ["/twitter-image"],
   },
 };
-
-const portfolioJsonLd = buildPortfolioJsonLdGraph();
 
 export default function RootLayout({
   children,
@@ -71,32 +73,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${syne.variable} ${leagueGothic.variable} ${manrope.variable}`}
+      className={`${inter.variable} ${leagueGothic.variable} ${manrope.variable} ${syneLogo.variable}`}
     >
-      <head>
-        <link
-          rel="alternate"
-          type="text/plain"
-          href="/llms.txt"
-          title="LLM Summary Context"
-        />
-        <link
-          rel="alternate"
-          type="text/plain"
-          href="/llms-full.txt"
-          title="LLM Full Technical Context"
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(portfolioJsonLd),
-          }}
-        />
-      </head>
       <body>
+        <InteractiveFieldCanvas />
         <SmoothScroll>
           <CustomCursor />
-          <ServicesHoverPreview />
           {children}
         </SmoothScroll>
       </body>

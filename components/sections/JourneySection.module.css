@@ -1,168 +1,106 @@
-.journeySection {
+.experienceSection {
   position: relative;
-  z-index: 4;
   width: 100%;
-  background-color: #FFFFFF;
-  color: #0B0C0D;
-  padding: clamp(6.5rem, 11vw, 10.5rem) var(--studio-gutter);
-  border-bottom: 1px solid rgba(51, 63, 72, 0.15);
+  background-color: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(4px);
+  color: var(--color-text);
+  padding: clamp(6rem, 10vw, 9rem) var(--studio-gutter);
+  border-bottom: 1px solid var(--color-border);
 }
 
-.masthead {
+.container {
+  max-width: var(--container-max);
+  margin: 0 auto;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1.5rem;
-  padding-bottom: 1.4rem;
-  border-bottom: 1px solid rgba(51, 63, 72, 0.15);
-  margin-bottom: clamp(3rem, 6vw, 5.5rem);
-}
-
-.indexTag {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.7rem;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
-}
-
-.orangeSquare {
-  width: 6px;
-  height: 6px;
-  background-color: #FA5F05;
-}
-
-.indexNum {
-  color: #0B0C0D;
-}
-
-.indexSlash {
-  color: #333F48;
-  opacity: 0.5;
-}
-
-.indexLabel {
-  color: #333F48;
-}
-
-.mastheadRight {
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #605D5B;
+  flex-direction: column;
+  gap: clamp(3rem, 5.5vw, 4.75rem);
 }
 
 .layoutGrid {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: clamp(1.75rem, 3vw, 3.25rem);
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.48fr);
+  gap: clamp(2.5rem, 5vw, 4.75rem);
   align-items: start;
 }
 
-.stickyAnchorCol {
-  grid-column: 1 / span 4;
+.stickyRail {
   position: sticky;
-  top: 6.75rem;
+  top: calc(var(--header-height) + 2.25rem);
   display: flex;
   flex-direction: column;
-  gap: 2.25rem;
+  align-items: flex-start;
+  gap: 2rem;
 }
 
 .displayHeading {
-  font-family: var(--font-editorial);
-  font-size: clamp(2.5rem, 5.2vw, 5rem);
-  font-weight: 800;
-  line-height: 0.94;
-  letter-spacing: -0.038em;
-  text-transform: uppercase;
-  color: #0B0C0D;
-  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(2.35rem, 4.8vw, 4.35rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.034em;
+  color: var(--color-text);
 }
 
-.orangeDot {
-  color: #FA5F05;
+.emberDot {
+  color: var(--color-accent);
 }
 
-.eraReadoutWrap {
+.eraReadout {
   display: flex;
-  align-items: stretch;
-  gap: 1.25rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid rgba(51, 63, 72, 0.14);
+  align-items: center;
+  gap: 1.35rem;
+  padding: 0.5rem 0;
 }
 
 .progressTrack {
   width: 2px;
-  min-height: 112px;
-  background-color: rgba(51, 63, 72, 0.14);
+  height: 84px;
+  background-color: var(--color-border);
   position: relative;
   overflow: hidden;
-  flex-shrink: 0;
 }
 
 .progressFill {
-  position: absolute;
-  inset: 0;
-  background-color: #FA5F05;
+  width: 100%;
+  height: 100%;
+  background-color: var(--color-accent);
   transform: scaleY(0);
   transform-origin: top center;
-  will-change: transform;
 }
 
-.eraTextCol {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.eraLabel {
-  font-size: 0.66rem;
+.eraYear {
+  font-family: var(--font-heading);
+  font-size: clamp(3rem, 5vw, 4.4rem);
   font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #333F48;
-}
-
-.eraValue {
-  font-family: var(--font-editorial);
-  font-size: clamp(2.6rem, 4.8vw, 4.4rem);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.035em;
-  color: #0B0C0D;
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  color: var(--color-text);
   font-variant-numeric: tabular-nums;
 }
 
 .resumeBtn {
   display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.95rem 1.35rem;
-  background-color: #0B0C0D;
+  gap: 0.6rem;
+  padding: 0.84rem 1.35rem;
+  background-color: var(--color-text);
   color: #FFFFFF;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  text-decoration: none;
-  align-self: flex-start;
-  transition: background-color 0.28s ease, color 0.28s ease;
+  transition: background-color var(--transition-fast);
 }
 
 .resumeBtn:hover {
-  background-color: #FA5F05;
+  background-color: var(--color-accent-strong);
 }
 
 .chronicleCol {
-  grid-column: 5 / span 8;
   display: flex;
   flex-direction: column;
-  gap: clamp(4rem, 7vw, 6.5rem);
+  gap: 3.5rem;
 }
 
 .groupBlock {
@@ -170,214 +108,135 @@
   flex-direction: column;
 }
 
-.groupHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid #0B0C0D;
-}
-
-.groupTitle {
-  font-family: var(--font-editorial);
-  font-size: 0.76rem;
-  font-weight: 800;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #0B0C0D;
-  margin: 0;
-}
-
-.groupCount {
-  font-size: 0.68rem;
+.groupHeading {
+  font-family: var(--font-heading);
+  font-size: 1.08rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  color: #605D5B;
-  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.015em;
+  color: var(--color-text);
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .roleRow {
   position: relative;
   display: grid;
-  grid-template-columns: 180px 1fr;
-  column-gap: 2rem;
-  row-gap: 0.85rem;
-  padding: clamp(2rem, 3.2vw, 2.85rem) 0 clamp(2rem, 3.2vw, 2.85rem) 1.25rem;
-  border-bottom: 1px solid rgba(51, 63, 72, 0.14);
-  transition: background-color 0.3s ease;
+  grid-template-columns: 205px minmax(0, 1fr);
+  gap: 1.75rem;
+  padding: 1.85rem 0 1.85rem 1rem;
+  border-bottom: 1px solid var(--color-border-subtle);
+  transition: background-color var(--transition-fast);
 }
 
-.roleIndicator {
+.roleRow::before {
+  content: "";
   position: absolute;
   left: 0;
   top: 0;
   bottom: 0;
-  width: 2px;
-  background-color: rgba(51, 63, 72, 0.14);
-  transition: background-color 0.3s ease;
+  width: 1px;
+  background-color: var(--color-accent);
+  transform: scaleY(0);
+  transform-origin: top center;
+  transition: transform 0.35s var(--ease-out-expo);
 }
 
-.roleRowActive .roleIndicator {
-  background-color: #FA5F05;
+.roleRowActive {
+  background-color: var(--color-surface-warm);
 }
 
-.roleDateCol {
+.roleRowActive::before {
+  transform: scaleY(1);
+}
+
+.dateCol {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  align-items: flex-start;
+  gap: 0.5rem;
 }
 
-.roleIndex {
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: #605D5B;
+.dateText {
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
-  transition: color 0.25s ease;
+  color: var(--color-text-subtle);
 }
 
-.roleRowActive .roleIndex {
-  color: #FA5F05;
+.scopeBadge {
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 500;
+  padding: 0.22rem 0.56rem;
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  color: var(--color-accent-strong);
 }
 
-.roleDate {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: #333F48;
-  font-variant-numeric: tabular-nums;
-}
-
-.roleBodyCol {
+.detailCol {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.45rem;
+  padding-right: 0.75rem;
 }
 
-.roleTitleRow {
+.titleRow {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem 1.25rem;
+  flex-direction: column;
+  gap: 0.2rem;
 }
 
 .roleTitle {
-  font-family: var(--font-editorial);
-  font-size: clamp(1.3rem, 2vw, 1.75rem);
-  font-weight: 800;
-  letter-spacing: -0.024em;
-  line-height: 1.15;
-  color: #605D5B;
-  margin: 0;
-  transition: color 0.3s ease;
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
 }
 
-.roleRowActive .roleTitle,
-.roleRow:hover .roleTitle {
-  color: #0B0C0D;
-}
-
-.roleCompany {
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #333F48;
+.companyName {
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-ink-secondary);
 }
 
 .roleDesc {
+  font-family: var(--font-sans);
   font-size: 0.94rem;
   line-height: 1.66;
-  color: #605D5B;
+  color: var(--color-text-subtle);
   max-width: 64ch;
-  margin: 0;
+  margin-top: 0.15rem;
 }
 
-/* Academic & Profile Ledger */
-.eduRow {
-  display: grid;
-  grid-template-columns: 180px 1fr;
-  gap: 2rem;
-  padding: 1.85rem 0 1.85rem 1.25rem;
-  border-bottom: 1px solid rgba(51, 63, 72, 0.14);
-  position: relative;
-}
-
-.eduDegree {
-  font-family: var(--font-editorial);
-  font-size: 1.25rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: #0B0C0D;
-  margin: 0 0 0.3rem;
-}
-
-.eduSchool {
-  font-size: 0.88rem;
-  color: #605D5B;
-  margin: 0;
-}
-
-.profileSpecStrip {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.5rem;
-  padding-top: 2rem;
-}
-
-.specCell {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  border-top: 1px solid #0B0C0D;
-  padding-top: 0.9rem;
-}
-
-.specKey {
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #333F48;
-}
-
-.specValue {
-  font-size: 0.88rem;
-  line-height: 1.5;
-  color: #0B0C0D;
-  font-weight: 500;
-}
-
-@media (max-width: 1024px) {
-  .stickyAnchorCol,
-  .chronicleCol {
-    grid-column: 1 / -1;
+@media (max-width: 980px) {
+  .layoutGrid {
+    grid-template-columns: 1fr;
+    gap: 2.25rem;
   }
 
-  .stickyAnchorCol {
-    position: relative;
-    top: 0;
+  .stickyRail {
+    position: static;
   }
 
-  .eraReadoutWrap {
+  .eraReadout {
     display: none;
   }
 }
 
-@media (max-width: 767px) {
-  .masthead {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.45rem;
+@media (max-width: 640px) {
+  .roleRow {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+    padding-left: 0.65rem;
   }
 
-  .roleRow,
-  .eduRow {
-    grid-template-columns: 1fr;
-    gap: 0.55rem;
-  }
-
-  .profileSpecStrip {
-    grid-template-columns: 1fr;
+  .dateCol {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
   }
 }

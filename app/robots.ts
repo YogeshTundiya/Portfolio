@@ -9,7 +9,6 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         disallow: ["/api/"],
       },
-      // Explicitly welcome AI Answer & Search Engines (GEO)
       {
         userAgent: [
           "OAI-SearchBot",
@@ -21,7 +20,7 @@ export default function robots(): MetadataRoute.Robots {
           "Google-Extended",
           "Applebot-Extended",
         ],
-        allow: ["/", "/blog", "/llms.txt", "/llms-full.txt"],
+        allow: ["/", "/work/", "/writing/", "/llms.txt", "/llms-full.txt"],
         disallow: ["/api/"],
       },
     ],

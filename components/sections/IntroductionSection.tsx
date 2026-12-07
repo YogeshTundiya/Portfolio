@@ -1,19 +1,29 @@
-"use client";
+  "use client";
 
 import { useEffect, useRef } from "react";
+import { SOCIAL_LINKS } from "@/lib/data/portfolio";
 import {
   gsap,
-  SplitText,
   registerGsapPlugins,
   EDITORIAL_EASE,
 } from "@/lib/animations/gsap";
 import styles from "./IntroductionSection.module.css";
 
+interface StatementPhrase {
+  text: string;
+  highlight?: boolean;
+}
+
+const STATEMENT_PHRASES: StatementPhrase[] = [
+  { text: "I’m Yogesh Tundiya, a" },
+  { text: "Full-Stack Software Engineer", highlight: true },
+  { text: " and Founder building fast web platforms," },
+  { text: "Node.js & Python backends,", highlight: true },
+  { text: "and applied machine learning tools." },
+];
+
 export function IntroductionSection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const statementRef = useRef<HTMLHeadingElement>(null);
-  const frameRef = useRef<HTMLDivElement>(null);
-  const imageRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
     registerGsapPlugins();
@@ -21,130 +31,141 @@ export function IntroductionSection() {
     if (!section) return;
 
     const mm = gsap.matchMedia();
-    let splitHeadline: SplitText | null = null;
 
     mm.add(
       {
-        isMotionAllowed: "(prefers-reduced-motion: no-preference)",
-        reduceMotion: "(prefers-reduced-motion: reduce)",
+        motionOk: "(prefers-reduced-motion: no-preference)",
+        reduce: "(prefers-reduced-motion: reduce)",
       },
       (ctx) => {
-        const { reduceMotion } = ctx.conditions as {
-          isMotionAllowed: boolean;
-          reduceMotion: boolean;
+        const { reduce } = ctx.conditions as {
+          motionOk: boolean;
+          reduce: boolean;
         };
 
-        if (reduceMotion) return;
+        const words = gsap.utils.toArray<HTMLElement>(
+          "[data-intro-word]",
+          section
+        );
+        const accentRules = gsap.utils.toArray<HTMLElement>(
+          "[data-intro-underline]",
+          section
+        );
+        const bioCols = gsap.utils.toArray<HTMLElement>(
+          "[data-intro-bio]",
+          section
+        );
+        const ledgerRules = gsap.utils.toArray<HTMLElement>(
+          "[data-ledger-rule]",
+          section
+        );
+        const ledgerCells = gsap.utils.toArray<HTMLElement>(
+          "[data-ledger-cell]",
+          section
+        );
 
-        if (statementRef.current) {
-          const split = SplitText.create(statementRef.current, {
-            type: "lines",
-            mask: "lines",
-            aria: "none",
-          });
-          splitHeadline = split;
+        if (reduce) {
+          gsap.set(words, { color: "#0E0F12" });
+          gsap.set(accentRules, { scaleX: 1 });
+          gsap.set([...bioCols, ...ledgerCells], { clearProps: "all", opacity: 1 });
+          return;
+        }
 
-          gsap.fromTo(
-            split.lines,
-            { yPercent: 108, opacity: 0 },
+        // Scroll-linked editorial ink illumination across the primary statement
+        const scrubTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: section,
+            start: "top 76%",
+            end: "center 48%",
+            scrub: 0.45,
+          },
+        });
+
+        scrubTl.fromTo(
+          words,
+          { color: "rgba(85, 84, 79, 0.36)" },
+          {
+            color: "#0E0F12",
+            stagger: 0.04,
+            duration: 0.25,
+            ease: "none",
+          },
+          0
+        );
+
+        if (accentRules.length > 0) {
+          scrubTl.fromTo(
+            accentRules,
+            { scaleX: 0 },
             {
-              yPercent: 0,
-              opacity: 1,
-              duration: 0.95,
-              stagger: 0.08,
-              ease: EDITORIAL_EASE.quintOut,
-              scrollTrigger: {
-                trigger: statementRef.current,
-                start: "top 82%",
-                toggleActions: "play none none none",
-              },
-            }
+              scaleX: 1,
+              duration: 0.35,
+              stagger: 0.14,
+              ease: "power2.out",
+            },
+            0.22
           );
         }
 
-        const bioBlocks = section.querySelectorAll("[data-intro-bio]");
-        if (bioBlocks.length > 0) {
+        if (bioCols.length > 0) {
           gsap.fromTo(
-            bioBlocks,
-            { y: 22, opacity: 0 },
+            bioCols,
+            { y: 20, opacity: 0 },
             {
               y: 0,
               opacity: 1,
-              duration: 0.8,
-              stagger: 0.12,
+              duration: 0.72,
+              stagger: 0.1,
               ease: EDITORIAL_EASE.reveal,
               scrollTrigger: {
-                trigger: bioBlocks[0],
+                trigger: bioCols[0],
                 start: "top 86%",
-                toggleActions: "play none none none",
+                once: true,
               },
             }
           );
         }
 
-        if (frameRef.current) {
+        if (ledgerRules.length > 0) {
           gsap.fromTo(
-            frameRef.current,
-            { clipPath: "inset(16% 0% 16% 0%)" },
+            ledgerRules,
+            { scaleX: 0 },
             {
-              clipPath: "inset(0% 0% 0% 0%)",
-              duration: 1.15,
-              ease: EDITORIAL_EASE.quintOut,
+              scaleX: 1,
+              duration: 0.85,
+              ease: EDITORIAL_EASE.accentLine,
               scrollTrigger: {
-                trigger: frameRef.current,
-                start: "top 84%",
-                toggleActions: "play none none none",
+                trigger: ledgerRules[0],
+                start: "top 88%",
+                once: true,
               },
             }
           );
         }
 
-        if (imageRef.current && frameRef.current) {
+        if (ledgerCells.length > 0) {
           gsap.fromTo(
-            imageRef.current,
-            { yPercent: -7 },
-            {
-              yPercent: 7,
-              ease: "none",
-              scrollTrigger: {
-                trigger: frameRef.current,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 0.6,
-              },
-            }
-          );
-        }
-
-        const factCells = section.querySelectorAll("[data-intro-fact]");
-        if (factCells.length > 0) {
-          gsap.fromTo(
-            factCells,
-            { y: 18, opacity: 0 },
+            ledgerCells,
+            { y: 16, opacity: 0 },
             {
               y: 0,
               opacity: 1,
-              duration: 0.7,
-              stagger: 0.08,
+              duration: 0.65,
+              stagger: 0.07,
               ease: EDITORIAL_EASE.reveal,
               scrollTrigger: {
-                trigger: factCells[0],
+                trigger: ledgerCells[0],
                 start: "top 88%",
-                toggleActions: "play none none none",
+                once: true,
               },
             }
           );
         }
-        return () => {
-          splitHeadline?.revert();
-          splitHeadline = null;
-        };
       },
       section
     );
 
     return () => {
-      splitHeadline?.revert();
       mm.revert();
     };
   }, []);
@@ -154,95 +175,94 @@ export function IntroductionSection() {
       id="intro"
       ref={sectionRef}
       className={styles.introSection}
-      aria-labelledby="intro-heading"
+      aria-labelledby="intro-statement"
     >
       <div className={styles.container}>
-        <div className={styles.topRuleBar}>
-          <div className={styles.indexTag}>
-            <span className={styles.orangeSquare} aria-hidden="true" />
-            <span className={styles.indexNum}>01</span>
-            <span className={styles.indexDivider} aria-hidden="true">
-              /
-            </span>
-            <span className={styles.indexText}>INTRODUCTION</span>
+        <div className={styles.statementCol}>
+          <h2 id="intro-statement" className={styles.statement}>
+            {STATEMENT_PHRASES.map((phrase, pIdx) => {
+              const tokens = phrase.text.split(" ");
+              return (
+                <span
+                  key={pIdx}
+                  className={
+                    phrase.highlight ? styles.highlightGroup : undefined
+                  }
+                >
+                  {tokens.map((word, wIdx) => (
+                    <span key={wIdx}>
+                      <span className={styles.wordSpan} data-intro-word>
+                        {word}
+                      </span>{" "}
+                    </span>
+                  ))}
+                  {phrase.highlight && (
+                    <span
+                      className={styles.accentUnderline}
+                      data-intro-underline
+                      aria-hidden="true"
+                    />
+                  )}
+                </span>
+              );
+            })}
+          </h2>
+
+          <div className={styles.bioSplit}>
+            <p className={styles.bioCopy} data-intro-bio>
+              As Founder &amp; Lead Engineer at{" "}
+              <a
+                href={SOCIAL_LINKS.codexInfotech}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.inlineLink}
+              >
+                CodeX Infotech
+              </a>
+              , I own end-to-end delivery across commercial web platforms, SaaS
+              dashboards, and custom APIs, handling everything from responsive
+              React and Next.js interfaces down to database indexing and
+              deployment.
+            </p>
+
+            <p className={styles.bioCopy} data-intro-bio>
+              Alongside studio engineering, I teach software architecture and
+              applied Python machine learning at{" "}
+              <strong>Technoglobe Institute</strong> and completed my B.Tech in
+              Information Technology at <strong>GMIU</strong> (2023–2026)
+              following a Computer Engineering Diploma at GTU.
+            </p>
           </div>
         </div>
 
-        <div className={styles.mainGrid}>
-          <div className={styles.statementColumn}>
-            <h2
-              id="intro-heading"
-              ref={statementRef}
-              className={styles.editorialStatement}
-            >
-              I build full-stack web applications,{" "}
-              <span className={styles.mutedStatement}>
-                machine learning pipelines, and Solidity smart contracts
-              </span>
-              <span className={styles.accentHighlight}>.</span>
-            </h2>
-
-            <div className={styles.bioColumns}>
-              <p className={styles.bioParagraph} data-intro-bio>
-                As Founder &amp; CEO of <strong>Codex Infotech</strong>, I lead
-                architecture and engineering across React, Next.js, and Node.js
-                products, from the interface layer down to the APIs and
-                databases behind it.
-              </p>
-              <p className={styles.bioParagraph} data-intro-bio>
-                I also teach as a{" "}
-                <strong>Professor at Technoglobe Institute</strong>{" "}
-                and hold a B.Tech in Information Technology from{" "}
-                <strong>GMIU</strong> (2023–2026), mentoring students in
-                software architecture, applied AI, and cybersecurity.
-              </p>
+        <div className={styles.ledgerWrap}>
+          <span
+            className={styles.ledgerTopRule}
+            data-ledger-rule
+            aria-hidden="true"
+          />
+          <dl className={styles.ledgerGrid}>
+            <div className={styles.ledgerCell} data-ledger-cell>
+              <dt>Studio Leadership</dt>
+              <dd>Founder &amp; Lead Engineer</dd>
+              <span>CodeX Infotech · Jan 2026 – Present</span>
             </div>
-          </div>
-
-          <div className={styles.portraitColumn}>
-            <div className={styles.portraitFrame} ref={frameRef}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                ref={imageRef}
-                src="/assets/ChatGPT Image Jul 9, 2026, 10_55_26 AM.png"
-                alt="Yogesh Tundiya"
-                className={styles.portraitImage}
-                loading="lazy"
-              />
+            <div className={styles.ledgerCell} data-ledger-cell>
+              <dt>Technical Mentorship</dt>
+              <dd>Technical Instructor</dd>
+              <span>Technoglobe Institute · Architecture &amp; AI</span>
             </div>
-          </div>
-        </div>
-
-        <div className={styles.factLedger}>
-          <div className={styles.factCell} data-intro-fact>
-            <span className={styles.factKey}>ROLE</span>
-            <span className={styles.factVal}>CEO &amp; Lead Full-Stack Dev</span>
-            <span className={styles.factMeta}>Codex Infotech &middot; 2024 – Present</span>
-          </div>
-
-          <div className={styles.factCell} data-intro-fact>
-            <span className={styles.factKey}>TEACHING</span>
-            <span className={styles.factVal}>Professor</span>
-            <span className={styles.factMeta}>
-              Technoglobe Institute &middot; Architecture &amp; AI
-            </span>
-          </div>
-
-          <div className={styles.factCell} data-intro-fact>
-            <span className={styles.factKey}>EDUCATION</span>
-            <span className={styles.factVal}>B.Tech in Information Tech</span>
-            <span className={styles.factMeta}>
-              Gyanmanjari Innovative University (GMIU)
-            </span>
-          </div>
-
-          <div className={styles.factCell} data-intro-fact>
-            <span className={styles.factKey}>FOCUS</span>
-            <span className={styles.factVal}>Web &middot; AI/ML &middot; Solidity</span>
-            <span className={styles.factMeta}>
-              Available for freelance &amp; remote roles
-            </span>
-          </div>
+            <div className={styles.ledgerCell} data-ledger-cell>
+              <dt>Academic Qualification</dt>
+              <dd>B.Tech in Information Tech</dd>
+              <span>Gyanmanjari Innovative University</span>
+            </div>
+            <div className={styles.ledgerCell} data-ledger-cell>
+              <dt>Core Engineering</dt>
+              <dd>Next.js · Node.js · Python</dd>
+              <span>12+ Shipped Client &amp; Open-Source Builds</span>
+            </div>
+          </dl>
         </div>
       </div>
     </section>

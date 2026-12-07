@@ -2,34 +2,41 @@ import { Preloader } from "@/components/ui/Preloader";
 import { HeaderAndNav } from "@/components/layout/HeaderAndNav";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { IntroductionSection } from "@/components/sections/IntroductionSection";
-import { PhilosophySection } from "@/components/sections/PhilosophySection";
 import { SelectedWorksSection } from "@/components/sections/SelectedWorksSection";
 import { OtherCraftsSection } from "@/components/sections/OtherCraftsSection";
+import { SkillsSection } from "@/components/sections/SkillsSection";
 import { TechStackSection } from "@/components/sections/TechStackSection";
 import { JourneySection } from "@/components/sections/JourneySection";
-import { CapabilitiesSection } from "@/components/sections/CapabilitiesSection";
+import { PersonalJourneySection } from "@/components/sections/PersonalJourneySection";
 import { ContactSection } from "@/components/sections/ContactSection";
 import { FooterSection } from "@/components/sections/FooterSection";
-import { PortfolioInteractions } from "@/components/animations/PortfolioInteractions";
+import { buildPortfolioJsonLdGraph } from "@/lib/seo";
+
+const portfolioJsonLd = buildPortfolioJsonLdGraph();
 
 export default function HomePage() {
   return (
     <>
-      <Preloader word="PORTFOLIO" />
-      <HeaderAndNav variant="home" />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(portfolioJsonLd),
+        }}
+      />
+      <Preloader />
+      <HeaderAndNav />
       <main className="main-content" id="main-content">
         <HeroSection />
         <IntroductionSection />
-        <PhilosophySection />
         <SelectedWorksSection />
         <OtherCraftsSection />
+        <SkillsSection />
         <TechStackSection />
         <JourneySection />
-        <CapabilitiesSection />
+        <PersonalJourneySection />
         <ContactSection />
-        <FooterSection />
       </main>
-      <PortfolioInteractions />
+      <FooterSection />
     </>
   );
 }

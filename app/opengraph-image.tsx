@@ -1,7 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt =
-  "Yogesh Tundiya — Full-Stack Developer & Creative Engineer";
+export const alt = "Yogesh Tundiya — Full-Stack Software Engineer";
 export const size = {
   width: 1200,
   height: 630,
@@ -18,14 +17,13 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#F6F6F2",
-          color: "#171717",
+          backgroundColor: "#F6F6F4",
+          color: "#0F1012",
           padding: "56px 68px",
           borderTop: "8px solid #FA5F05",
           fontFamily: "sans-serif",
         }}
       >
-        {/* Top Editorial Masthead */}
         <div
           style={{
             display: "flex",
@@ -33,7 +31,7 @@ export default function OpenGraphImage() {
             justifyContent: "space-between",
             width: "100%",
             paddingBottom: "24px",
-            borderBottom: "1px solid #DCDCD6",
+            borderBottom: "1px solid #D8D8D2",
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
@@ -48,11 +46,11 @@ export default function OpenGraphImage() {
               style={{
                 fontSize: "18px",
                 fontWeight: 700,
-                letterSpacing: "0.18em",
-                color: "#171717",
+                letterSpacing: "0.14em",
+                color: "#0F1012",
               }}
             >
-              FOUNDER OF CODEX INFOTECH
+              FOUNDER AT CODEX INFOTECH
             </span>
           </div>
 
@@ -60,15 +58,14 @@ export default function OpenGraphImage() {
             style={{
               fontSize: "17px",
               fontWeight: 600,
-              letterSpacing: "0.14em",
-              color: "#666666",
+              letterSpacing: "0.12em",
+              color: "#4E4C4A",
             }}
           >
             GUJARAT, INDIA
           </span>
         </div>
 
-        {/* Center Monumental Identity */}
         <div
           style={{
             display: "flex",
@@ -81,14 +78,14 @@ export default function OpenGraphImage() {
             style={{
               display: "flex",
               alignItems: "baseline",
-              fontSize: "96px",
+              fontSize: "92px",
               fontWeight: 800,
               letterSpacing: "-0.04em",
-              lineHeight: 0.95,
-              color: "#171717",
+              lineHeight: 0.96,
+              color: "#0F1012",
             }}
           >
-            <span>YOGESH TUNDIYA</span>
+            <span>Yogesh Tundiya</span>
             <span style={{ color: "#FA5F05" }}>.</span>
           </div>
 
@@ -97,16 +94,15 @@ export default function OpenGraphImage() {
               fontSize: "34px",
               fontWeight: 600,
               letterSpacing: "-0.015em",
-              color: "#666666",
-              maxWidth: "920px",
+              color: "#4E4C4A",
+              maxWidth: "960px",
               lineHeight: 1.3,
             }}
           >
-            Full-Stack Developer &amp; Creative Engineer
+            Full-Stack Software Engineer — Next.js, TypeScript &amp; Python
           </div>
         </div>
 
-        {/* Bottom Capability Strip & Canonical Domain */}
         <div
           style={{
             display: "flex",
@@ -114,21 +110,21 @@ export default function OpenGraphImage() {
             justifyContent: "space-between",
             width: "100%",
             paddingTop: "26px",
-            borderTop: "1px solid #DCDCD6",
+            borderTop: "1px solid #D8D8D2",
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-            {["NEXT.JS & REACT", "AI / ML PIPELINES", "WEB3 & SOLIDITY"].map(
+            {["NEXT.JS & TYPESCRIPT", "NODE.JS & APIS", "APPLIED PYTHON"].map(
               (tag) => (
                 <div
                   key={tag}
                   style={{
                     padding: "9px 16px",
-                    backgroundColor: "#171717",
+                    backgroundColor: "#0F1012",
                     color: "#FFFFFF",
                     fontSize: "14px",
                     fontWeight: 700,
-                    letterSpacing: "0.14em",
+                    letterSpacing: "0.1em",
                   }}
                 >
                   {tag}
@@ -141,8 +137,8 @@ export default function OpenGraphImage() {
             style={{
               fontSize: "18px",
               fontWeight: 700,
-              letterSpacing: "0.06em",
-              color: "#171717",
+              letterSpacing: "0.04em",
+              color: "#0F1012",
             }}
           >
             yogesh-tundiya.vercel.app

@@ -1,18 +1,24 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
-import { TECH_DOMAINS, TECH_STACK, TechStackItem } from "@/lib/data/portfolio";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ArrowUpRight } from "lucide-react";
+import { EXPERTISE_DOMAINS, SOCIAL_LINKS } from "@/lib/data/portfolio";
+import { MagneticWrap } from "@/components/ui/MagneticWrap";
 import {
   gsap,
+  ScrollTrigger,
   SplitText,
   registerGsapPlugins,
   EDITORIAL_EASE,
 } from "@/lib/animations/gsap";
+import { scrollToAnchor } from "@/lib/animations/scroll";
 import styles from "./TechStackSection.module.css";
 
+const ACCORDION_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
+
 export function TechStackSection() {
-  const [activeTech, setActiveTech] = useState<TechStackItem>(TECH_STACK[0]);
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
   const sectionRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const shouldReduceMotion = useReducedMotion();
@@ -23,7 +29,7 @@ export function TechStackSection() {
     if (!section) return;
 
     const mm = gsap.matchMedia();
-    let splitTitle: SplitText | null = null;
+    let split: SplitText | null = null;
 
     mm.add(
       {
@@ -38,202 +44,201 @@ export function TechStackSection() {
         if (reduce) return;
 
         if (headingRef.current) {
-          const split = SplitText.create(headingRef.current, {
+          split = SplitText.create(headingRef.current, {
             type: "lines",
             mask: "lines",
             aria: "none",
           });
-          splitTitle = split;
 
           gsap.fromTo(
             split.lines,
-            { yPercent: 110, opacity: 0 },
+            { yPercent: 108, opacity: 0 },
             {
               yPercent: 0,
               opacity: 1,
-              duration: 0.9,
-              stagger: 0.09,
+              duration: 0.88,
+              stagger: 0.08,
               ease: EDITORIAL_EASE.quintOut,
               scrollTrigger: {
                 trigger: headingRef.current,
-                start: "top 84%",
-                toggleActions: "play none none none",
+                start: "top 85%",
+                once: true,
               },
             }
           );
         }
 
-        const dividers = section.querySelectorAll("[data-tech-divider]");
-        dividers.forEach((line) => {
+        const items = gsap.utils.toArray<HTMLElement>(
+          "[data-expertise-row]",
+          section
+        );
+        items.forEach((row, i) => {
           gsap.fromTo(
-            line,
-            { scaleX: 0 },
+            row,
+            { y: 18, opacity: 0 },
             {
-              scaleX: 1,
-              duration: 0.9,
-              ease: EDITORIAL_EASE.accentLine,
+              y: 0,
+              opacity: 1,
+              duration: 0.65,
+              delay: i * 0.05,
+              ease: EDITORIAL_EASE.reveal,
               scrollTrigger: {
-                trigger: line,
+                trigger: row,
                 start: "top 88%",
-                toggleActions: "play none none none",
+                once: true,
               },
             }
           );
         });
 
-        const rows = section.querySelectorAll("[data-tech-row]");
-        rows.forEach((row) => {
-          gsap.fromTo(
-            row,
-            { y: 20, opacity: 0 },
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.75,
-              ease: EDITORIAL_EASE.reveal,
-              scrollTrigger: {
-                trigger: row,
-                start: "top 86%",
-                toggleActions: "play none none none",
-              },
-            }
-          );
-        });
         return () => {
-          splitTitle?.revert();
-          splitTitle = null;
+          split?.revert();
+          split = null;
         };
       },
       section
     );
 
     return () => {
-      splitTitle?.revert();
+      split?.revert();
       mm.revert();
     };
   }, []);
 
-  const activeDomain = TECH_DOMAINS.find((d) => d.id === activeTech.category);
+  const handleContactJump = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    const header = document.getElementById("main-header");
+    const offset = header ? -header.offsetHeight : -76;
+    scrollToAnchor("#contact", offset);
+    window.history.replaceState(null, "", "#contact");
+  };
 
   return (
     <section
-      className={styles.techSection}
-      id="tech"
+      id="expertise"
       ref={sectionRef}
-      aria-labelledby="tech-heading"
+      className={styles.expertiseSection}
+      aria-labelledby="expertise-heading"
     >
-      <div className={styles.topMasthead}>
-        <div className={styles.indexGroup}>
-          <span className={styles.orangeSquare} aria-hidden="true" />
-          <span className={styles.indexNum}>04</span>
-          <span className={styles.indexSlash} aria-hidden="true">
-            /
-          </span>
-          <span className={styles.indexLabel}>SKILLS &amp; EXPERTISE</span>
-        </div>
-      </div>
-
-      <div className={styles.headerSpread}>
-        <div className={styles.headingWrap}>
+      <div className={styles.container}>
+        <div className={styles.headerSpread}>
           <h2
-            id="tech-heading"
+            id="expertise-heading"
             ref={headingRef}
-            className={styles.sectionHeading}
+            className={styles.displayHeading}
           >
-            SKILLS &amp;
+            Core
             <br />
-            TOOLS<span className={styles.orangeDot}>.</span>
+            Disciplines<span className={styles.emberDot}>.</span>
           </h2>
+
+          <p className={styles.headerLead}>
+            Production capabilities grounded in shipped Next.js platforms,
+            Node.js and FastAPI backends, Scikit-Learn pipelines, and Ethereum
+            smart contracts.
+          </p>
         </div>
 
-        <div className={styles.specReadout} aria-live="polite">
-          <div className={styles.specTopRow}>
-            <div className={styles.specTitleGroup}>
-              <svg
-                className={styles.specGlyph}
-                fill="currentColor"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
+        <div className={styles.accordionStack}>
+          {EXPERTISE_DOMAINS.map((domain, idx) => {
+            const isOpen = openIndex === idx;
+            const num = String(idx + 1).padStart(2, "0");
+
+            return (
+              <div
+                key={domain.id}
+                className={`${styles.domainItem}${
+                  isOpen ? ` ${styles.domainItemOpen}` : ""
+                }`}
+                data-expertise-row
               >
-                <path d={activeTech.svgPath} />
-              </svg>
-              <span className={styles.specName}>{activeTech.title}</span>
-            </div>
-            <span className={styles.specBadge}>{activeDomain?.title}</span>
-          </div>
-          <p className={styles.specDescription}>{activeTech.roleNote}</p>
-        </div>
-      </div>
-
-      <div className={styles.domainList}>
-        {TECH_DOMAINS.map((domain) => {
-          const items = TECH_STACK.filter((t) => t.category === domain.id);
-          return (
-            <div
-              key={domain.id}
-              className={styles.domainRow}
-              data-tech-row
-            >
-              <span
-                className={styles.domainTopDivider}
-                data-tech-divider
-                aria-hidden="true"
-              />
-
-              <div className={styles.domainMeta}>
-                <div className={styles.domainMetaHeader}>
-                  <span className={styles.domainNum}>{domain.index}</span>
+                <button
+                  type="button"
+                  className={styles.domainTrigger}
+                  aria-expanded={isOpen}
+                  onClick={() =>
+                    setOpenIndex((prev) => (prev === idx ? null : idx))
+                  }
+                >
+                  <span className={styles.domainNum}>{num}</span>
                   <h3 className={styles.domainTitle}>{domain.title}</h3>
-                </div>
-                <p className={styles.domainSummary}>{domain.summary}</p>
-              </div>
+                  <span className={styles.domainToggle} aria-hidden="true">
+                    {isOpen ? "−" : "+"}
+                  </span>
+                </button>
 
-              <div className={styles.skillRoster}>
-                {items.map((tech, idx) => {
-                  const isSelected = activeTech.name === tech.name;
-                  return (
-                    <Fragment key={tech.name}>
-                      <button
-                        type="button"
-                        className={`${styles.skillButton}${
-                          isSelected ? ` ${styles.skillButtonActive}` : ""
-                        }`}
-                        onMouseEnter={() => setActiveTech(tech)}
-                        onFocus={() => setActiveTech(tech)}
-                        onClick={() => setActiveTech(tech)}
-                      >
-                        <svg
-                          className={styles.skillMiniIcon}
-                          fill="currentColor"
-                          viewBox="0 0 24 24"
-                          aria-hidden="true"
-                        >
-                          <path d={tech.svgPath} />
-                        </svg>
-                        <span>{tech.name}</span>
-                        {isSelected && (
-                          <motion.span
-                            layoutId="active-tech-underline"
-                            className={styles.skillActiveUnderline}
-                            transition={{
-                              duration: shouldReduceMotion ? 0 : 0.28,
-                              ease: [0.16, 1, 0.3, 1],
-                            }}
-                          />
-                        )}
-                      </button>
-                      {idx < items.length - 1 && (
-                        <span className={styles.skillSeparator} aria-hidden="true">
-                          /
-                        </span>
-                      )}
-                    </Fragment>
-                  );
-                })}
+                <AnimatePresence
+                  initial={false}
+                  onExitComplete={() => ScrollTrigger.refresh()}
+                >
+                  {isOpen && (
+                    <motion.div
+                      key="panel"
+                      className={styles.panelOuter}
+                      initial={
+                        shouldReduceMotion
+                          ? { opacity: 1, height: "auto" }
+                          : { opacity: 0, height: 0 }
+                      }
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{
+                        duration: shouldReduceMotion ? 0 : 0.4,
+                        ease: ACCORDION_EASE,
+                      }}
+                      onAnimationComplete={() => ScrollTrigger.refresh()}
+                    >
+                      <div className={styles.panelInner}>
+                        <p className={styles.panelSummary}>{domain.summary}</p>
+
+                        <ul className={styles.deliverableList}>
+                          {domain.deliverables.map((item) => (
+                            <li key={item} className={styles.deliverableRow}>
+                              <span
+                                className={styles.accentTick}
+                                aria-hidden="true"
+                              />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
+
+        <div className={styles.studioCallout}>
+          <div className={styles.studioTextCol}>
+            <p className={styles.studioCopy}>
+              Looking for a technical partner to architect and ship a custom web
+              product? I take on select commercial engagements through{" "}
+              <a
+                href={SOCIAL_LINKS.codexInfotech}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.studioAnchor}
+              >
+                CodeX Infotech
+              </a>
+              .
+            </p>
+          </div>
+
+          <MagneticWrap strength={0.2}>
+            <a
+              href="#contact"
+              className={styles.studioBtn}
+              onClick={handleContactJump}
+            >
+              <span>Start a Conversation</span>
+              <ArrowUpRight size={14} strokeWidth={2.2} aria-hidden="true" />
+            </a>
+          </MagneticWrap>
+        </div>
       </div>
     </section>
   );

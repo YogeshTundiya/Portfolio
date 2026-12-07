@@ -1,40 +1,30 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { HeroAnchorButton } from "@/components/ui/HeroAnchorButton";
+import Image from "next/image";
+import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { MagneticWrap } from "@/components/ui/MagneticWrap";
 import {
   gsap,
-  SplitText,
   registerGsapPlugins,
   EDITORIAL_EASE,
 } from "@/lib/animations/gsap";
 import { scrollToAnchor } from "@/lib/animations/scroll";
 import styles from "./HeroSection.module.css";
 
-declare global {
-  interface Window {
-    __portfolioPreloaderDone?: boolean;
-  }
-}
+const HERO_NAME = ["Y", "O", "G", "E", "S", "H"] as const;
 
 export function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const atmosphereRef = useRef<HTMLDivElement>(null);
-  const floorRuleRef = useRef<HTMLDivElement>(null);
-
-  const typeScrollRef = useRef<HTMLDivElement>(null);
-  const typeParallaxRef = useRef<HTMLDivElement>(null);
-  const wordmarkRef = useRef<HTMLHeadingElement>(null);
-
-  const roleLineRef = useRef<HTMLSpanElement>(null);
+  const plinthRef = useRef<HTMLDivElement>(null);
+  const roleRuleRef = useRef<HTMLSpanElement>(null);
   const roleDotRef = useRef<HTMLSpanElement>(null);
-  const roleTextRef = useRef<HTMLSpanElement>(null);
-
+  const roleLabelRef = useRef<HTMLSpanElement>(null);
+  const typeLayerRef = useRef<HTMLDivElement>(null);
   const portraitScrollRef = useRef<HTMLDivElement>(null);
-  const portraitParallaxRef = useRef<HTMLDivElement>(null);
-
-  const introClusterRef = useRef<HTMLDivElement>(null);
-  const ctaWrapRef = useRef<HTMLDivElement>(null);
+  const portraitDepthRef = useRef<HTMLDivElement>(null);
+  const lockupRef = useRef<HTMLDivElement>(null);
+  const ctaClusterRef = useRef<HTMLDivElement>(null);
   const scrollCueRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
@@ -43,38 +33,40 @@ export function HeroSection() {
     if (!section) return;
 
     const mm = gsap.matchMedia();
-    let splitWordmark: SplitText | null = null;
 
     mm.add(
       {
-        isDesktop: "(min-width: 1081px)",
-        isFinePointer: "(pointer: fine)",
-        reduceMotion: "(prefers-reduced-motion: reduce)",
+        isDesktop: "(min-width: 1025px)",
+        isFine: "(pointer: fine)",
+        reduce: "(prefers-reduced-motion: reduce)",
       },
       (ctx) => {
-        const { isDesktop, isFinePointer, reduceMotion } = ctx.conditions as {
+        const { isDesktop, isFine, reduce } = ctx.conditions as {
           isDesktop: boolean;
-          isFinePointer: boolean;
-          reduceMotion: boolean;
+          isFine: boolean;
+          reduce: boolean;
         };
 
+        const charEls = gsap.utils.toArray<HTMLElement>(
+          "[data-hero-char]",
+          section
+        );
         const introLines = gsap.utils.toArray<HTMLElement>(
-          "[data-hero-intro-line]",
+          "[data-hero-line]",
           section
         );
 
-        if (reduceMotion) {
+        if (reduce) {
           gsap.set(
             [
-              atmosphereRef.current,
-              floorRuleRef.current,
-              wordmarkRef.current,
-              roleLineRef.current,
+              plinthRef.current,
+              roleRuleRef.current,
               roleDotRef.current,
-              roleTextRef.current,
-              portraitParallaxRef.current,
-              ctaWrapRef.current,
+              roleLabelRef.current,
+              portraitDepthRef.current,
+              ctaClusterRef.current,
               scrollCueRef.current,
+              ...charEls,
               ...introLines,
             ].filter(Boolean),
             { clearProps: "all", opacity: 1 }
@@ -82,212 +74,174 @@ export function HeroSection() {
           return;
         }
 
-        /* ================================================================
-           1. COORDINATED EDITORIAL ENTRANCE TIMELINE
-           ================================================================ */
-        let wordTargets: Element[] = wordmarkRef.current
-          ? [wordmarkRef.current]
-          : [];
-
-        if (wordmarkRef.current) {
-          splitWordmark = SplitText.create(wordmarkRef.current, {
-            type: "chars",
-            aria: "none",
-          });
-          if (splitWordmark.chars.length > 0) {
-            wordTargets = splitWordmark.chars;
-          }
+        // Initial pre-reveal staging
+        if (plinthRef.current) {
+          gsap.set(plinthRef.current, { scaleX: 0, opacity: 0 });
         }
-
-        // Pre-stage initial states so there is no flash when the preloader lifts
-        if (atmosphereRef.current) {
-          gsap.set(atmosphereRef.current, { opacity: 0 });
-        }
-        if (floorRuleRef.current) {
-          gsap.set(floorRuleRef.current, { scaleX: 0, opacity: 0 });
-        }
-        gsap.set(wordTargets, { yPercent: 108, opacity: 0 });
-        if (portraitParallaxRef.current) {
-          gsap.set(portraitParallaxRef.current, {
-            y: 38,
-            scale: 1.022,
+        gsap.set(charEls, { yPercent: 112, opacity: 0 });
+        if (portraitDepthRef.current) {
+          gsap.set(portraitDepthRef.current, {
+            y: 36,
             opacity: 0,
           });
         }
-        if (introLines.length > 0) {
-          gsap.set(introLines, { yPercent: 110, opacity: 0 });
-        }
-        if (roleLineRef.current) {
-          gsap.set(roleLineRef.current, { scaleX: 0 });
+        if (roleRuleRef.current) {
+          gsap.set(roleRuleRef.current, { scaleX: 0 });
         }
         if (roleDotRef.current) {
           gsap.set(roleDotRef.current, { scale: 0, opacity: 0 });
         }
-        if (roleTextRef.current) {
-          gsap.set(roleTextRef.current, { yPercent: 115, opacity: 0 });
+        if (roleLabelRef.current) {
+          gsap.set(roleLabelRef.current, { yPercent: 115, opacity: 0 });
         }
-        if (ctaWrapRef.current) {
-          gsap.set(ctaWrapRef.current, { y: 16, opacity: 0 });
+        gsap.set(introLines, { yPercent: 110, opacity: 0 });
+        if (ctaClusterRef.current) {
+          gsap.set(ctaClusterRef.current, { y: 16, opacity: 0 });
         }
         if (scrollCueRef.current) {
           gsap.set(scrollCueRef.current, { y: 12, opacity: 0 });
         }
 
-        const entranceTl = gsap.timeline({ paused: true });
+        const openTl = gsap.timeline({ paused: true });
 
-        // Step 1: Studio background atmosphere & floor rule settle
-        if (atmosphereRef.current) {
-          entranceTl.to(
-            atmosphereRef.current,
-            {
-              opacity: 1,
-              duration: 0.75,
-              ease: "power2.out",
-            },
-            0
-          );
-        }
-        if (floorRuleRef.current) {
-          entranceTl.to(
-            floorRuleRef.current,
+        // Beat 1: Plinth architectural line & coordinate bar
+        if (plinthRef.current) {
+          openTl.to(
+            plinthRef.current,
             {
               scaleX: 1,
-              opacity: 0.75,
-              duration: 0.9,
+              opacity: 1,
+              duration: 0.92,
               ease: EDITORIAL_EASE.accentLine,
             },
-            0.12
+            0.04
           );
         }
 
-        // Step 2: Monumental YOGESH masked character reveal
-        entranceTl.to(
-          wordTargets,
+        // Beat 2: Monumental YOGESH character columns rise with staggered precision
+        openTl.to(
+          charEls,
           {
             yPercent: 0,
             opacity: 1,
-            duration: 0.96,
-            stagger: 0.042,
+            duration: 1.02,
+            stagger: 0.048,
             ease: EDITORIAL_EASE.quintOut,
           },
           0.08
         );
 
-        // Step 3: Cutout studio portrait rises smoothly in foreground
-        if (portraitParallaxRef.current) {
-          entranceTl.to(
-            portraitParallaxRef.current,
+        // Beat 3: Studio cutout portrait enters foreground layer
+        if (portraitDepthRef.current) {
+          openTl.to(
+            portraitDepthRef.current,
             {
               y: 0,
-              scale: 1,
               opacity: 1,
               duration: 1.08,
               ease: EDITORIAL_EASE.quintOut,
+              clearProps: "transform",
             },
-            0.24
+            0.22
           );
         }
 
-        // Step 4: Left introductory lines stagger in cleanly
+        // Beat 4: Role shelf & editorial lockup
+        if (roleRuleRef.current) {
+          openTl.to(
+            roleRuleRef.current,
+            {
+              scaleX: 1,
+              duration: 0.52,
+              ease: EDITORIAL_EASE.accentLine,
+            },
+            0.44
+          );
+        }
+        if (roleDotRef.current) {
+          openTl.to(
+            roleDotRef.current,
+            {
+              scale: 1,
+              opacity: 1,
+              duration: 0.36,
+              ease: EDITORIAL_EASE.quintOut,
+            },
+            0.5
+          );
+        }
+        if (roleLabelRef.current) {
+          openTl.to(
+            roleLabelRef.current,
+            {
+              yPercent: 0,
+              opacity: 1,
+              duration: 0.62,
+              ease: EDITORIAL_EASE.quintOut,
+            },
+            0.52
+          );
+        }
+
         if (introLines.length > 0) {
-          entranceTl.to(
+          openTl.to(
             introLines,
             {
               yPercent: 0,
               opacity: 1,
               duration: 0.72,
-              stagger: 0.075,
+              stagger: 0.068,
               ease: EDITORIAL_EASE.quintOut,
             },
-            0.46
+            0.48
           );
         }
 
-        // Step 5: Independent developer role shelf reveal
-        if (roleLineRef.current) {
-          entranceTl.to(
-            roleLineRef.current,
-            {
-              scaleX: 1,
-              duration: 0.55,
-              ease: EDITORIAL_EASE.accentLine,
-            },
-            0.54
-          );
-        }
-        if (roleDotRef.current) {
-          entranceTl.to(
-            roleDotRef.current,
-            {
-              scale: 1,
-              opacity: 1,
-              duration: 0.4,
-              ease: EDITORIAL_EASE.quintOut,
-            },
-            0.6
-          );
-        }
-        if (roleTextRef.current) {
-          entranceTl.to(
-            roleTextRef.current,
-            {
-              yPercent: 0,
-              opacity: 1,
-              duration: 0.65,
-              ease: EDITORIAL_EASE.quintOut,
-            },
-            0.62
-          );
-        }
-
-        // Step 6: Magnetic CTA & scroll cue complete the frame
-        if (ctaWrapRef.current) {
-          entranceTl.to(
-            ctaWrapRef.current,
+        // Beat 5: CTA & scroll indicator settle
+        if (ctaClusterRef.current) {
+          openTl.to(
+            ctaClusterRef.current,
             {
               y: 0,
               opacity: 1,
               duration: 0.68,
               ease: EDITORIAL_EASE.quintOut,
             },
-            0.7
+            0.66
           );
         }
         if (scrollCueRef.current) {
-          entranceTl.to(
+          openTl.to(
             scrollCueRef.current,
             {
               y: 0,
               opacity: 1,
-              duration: 0.65,
+              duration: 0.62,
               ease: EDITORIAL_EASE.reveal,
             },
-            0.78
+            0.74
           );
         }
 
-        const playEntrance = () => {
-          entranceTl.play(0);
+        const triggerOpen = () => {
+          openTl.play(0);
         };
 
-        let fallbackTimer: number | undefined;
-        if (window.__portfolioPreloaderDone) {
-          playEntrance();
+        let safetyId: number | undefined;
+        if (window.__yogeshPortfolioReady) {
+          triggerOpen();
         } else {
-          window.addEventListener("portfolio:preloader-complete", playEntrance, {
+          window.addEventListener("portfolio:ready", triggerOpen, {
             once: true,
           });
-          // Safety fallback in case preloader is absent
-          fallbackTimer = window.setTimeout(() => {
-            if (entranceTl.progress() === 0 && !entranceTl.isActive()) {
-              playEntrance();
+          safetyId = window.setTimeout(() => {
+            if (openTl.progress() === 0 && !openTl.isActive()) {
+              triggerOpen();
             }
-          }, 2900);
+          }, 2100);
         }
 
-        /* ================================================================
-           2. DIFFERENTIAL SCROLL PARALLAX (HERO -> INTRODUCTION)
-           ================================================================ */
+        // Differential scroll depth between monumental typography, portrait, and copy
         if (isDesktop) {
           const scrollTl = gsap.timeline({
             scrollTrigger: {
@@ -298,13 +252,13 @@ export function HeroSection() {
             },
           });
 
-          if (typeScrollRef.current) {
+          if (typeLayerRef.current) {
             scrollTl.to(
-              typeScrollRef.current,
+              typeLayerRef.current,
               {
-                yPercent: 18,
-                scale: 0.965,
-                opacity: 0.68,
+                yPercent: 16,
+                scale: 0.97,
+                opacity: 0.58,
                 ease: "none",
               },
               0
@@ -315,233 +269,239 @@ export function HeroSection() {
             scrollTl.to(
               portraitScrollRef.current,
               {
-                yPercent: 8,
+                yPercent: 7,
                 ease: "none",
               },
               0
             );
           }
 
-          if (introClusterRef.current) {
+          if (lockupRef.current) {
             scrollTl.to(
-              introClusterRef.current,
+              lockupRef.current,
               {
-                yPercent: -14,
+                yPercent: -12,
                 opacity: 0.25,
                 ease: "none",
               },
               0
             );
           }
-
-          if (scrollCueRef.current) {
-            scrollTl.to(
-              scrollCueRef.current,
-              {
-                opacity: 0,
-                y: 12,
-                ease: "none",
-                duration: 0.35,
-              },
-              0
-            );
-          }
         }
 
-        /* ================================================================
-           3. RESTRAINED POINTER-BASED SPATIAL DEPTH (DESKTOP ONLY)
-           ================================================================ */
-        let removePointerListeners: (() => void) | undefined;
+        // Subtle opposite-vector cursor parallax between YOGESH and foreground portrait
+        let removePointer: (() => void) | undefined;
+        if (
+          isDesktop &&
+          isFine &&
+          typeLayerRef.current &&
+          portraitDepthRef.current
+        ) {
+          const typeX = gsap.quickTo(typeLayerRef.current, "x", {
+            duration: 0.9,
+            ease: "power3.out",
+          });
+          const typeY = gsap.quickTo(typeLayerRef.current, "y", {
+            duration: 0.9,
+            ease: "power3.out",
+          });
+          const portX = gsap.quickTo(portraitDepthRef.current, "x", {
+            duration: 0.72,
+            ease: "power3.out",
+          });
+          const portY = gsap.quickTo(portraitDepthRef.current, "y", {
+            duration: 0.72,
+            ease: "power3.out",
+          });
 
-        if (isDesktop && isFinePointer && typeParallaxRef.current && portraitParallaxRef.current) {
-          const typeX = gsap.quickTo(typeParallaxRef.current, "x", {
-            duration: 0.95,
-            ease: "power3.out",
-          });
-          const typeY = gsap.quickTo(typeParallaxRef.current, "y", {
-            duration: 0.95,
-            ease: "power3.out",
-          });
-          const portraitX = gsap.quickTo(portraitParallaxRef.current, "x", {
-            duration: 0.75,
-            ease: "power3.out",
-          });
-
-          const onPointerMove = (e: PointerEvent) => {
-            if (entranceTl.isActive()) return;
-            const nx = (e.clientX / window.innerWidth - 0.5) * 2; // -1 .. 1
+          const onMove = (e: PointerEvent) => {
+            if (openTl.isActive()) return;
+            const nx = (e.clientX / window.innerWidth - 0.5) * 2;
             const ny = (e.clientY / window.innerHeight - 0.5) * 2;
-            typeX(nx * 7);
-            typeY(ny * 4);
-            portraitX(nx * -10);
+            typeX(nx * 8);
+            typeY(ny * 4.5);
+            portX(nx * -11);
+            portY(ny * -4);
           };
 
-          const onPointerLeave = () => {
+          const onLeave = () => {
             typeX(0);
             typeY(0);
-            portraitX(0);
+            portX(0);
+            portY(0);
           };
 
-          section.addEventListener("pointermove", onPointerMove, {
-            passive: true,
-          });
-          section.addEventListener("pointerleave", onPointerLeave);
+          section.addEventListener("pointermove", onMove, { passive: true });
+          section.addEventListener("pointerleave", onLeave);
 
-          removePointerListeners = () => {
-            section.removeEventListener("pointermove", onPointerMove);
-            section.removeEventListener("pointerleave", onPointerLeave);
+          removePointer = () => {
+            section.removeEventListener("pointermove", onMove);
+            section.removeEventListener("pointerleave", onLeave);
           };
         }
 
         return () => {
-          window.removeEventListener(
-            "portfolio:preloader-complete",
-            playEntrance
-          );
-          if (fallbackTimer) window.clearTimeout(fallbackTimer);
-          removePointerListeners?.();
-          splitWordmark?.revert();
-          splitWordmark = null;
+          window.removeEventListener("portfolio:ready", triggerOpen);
+          window.clearTimeout(safetyId);
+          removePointer?.();
         };
       },
       section
     );
 
     return () => {
-      splitWordmark?.revert();
       mm.revert();
     };
   }, []);
 
-  const handleScrollDown = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const jumpTo = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    selector: string
+  ) => {
     e.preventDefault();
     const header = document.getElementById("main-header");
-    const headerHeight = header ? header.offsetHeight : 0;
-    scrollToAnchor("#intro", -headerHeight);
+    const offset = header ? -header.offsetHeight : -76;
+    scrollToAnchor(selector, offset);
+    window.history.replaceState(null, "", selector);
   };
 
   return (
     <section
-      className={`section hero-overlap ${styles.heroSection}`}
       id="hero"
       ref={sectionRef}
-      aria-label="Yogesh Tundiya — Full Stack Developer"
+      className={styles.heroSection}
+      aria-label="Yogesh Tundiya — Full-Stack & AI Software Engineer"
     >
-      <div
-        className={styles.studioAtmosphere}
-        ref={atmosphereRef}
-        aria-hidden="true"
-      />
-      <div
-        className={styles.studioFloorRule}
-        ref={floorRuleRef}
-        aria-hidden="true"
-      />
+      <div className={styles.studioHalo} aria-hidden="true" />
+      <div className={styles.floorPlinth} ref={plinthRef} aria-hidden="true" />
 
       <div className={styles.heroStage}>
-        {/* Central Monumental Signature + Dedicated Role Shelf */}
-        <div className={styles.typeStage}>
-          <div className={styles.typeScrollLayer} ref={typeScrollRef}>
-            <div className={styles.typeParallaxLayer} ref={typeParallaxRef}>
-              <div className={styles.roleRow}>
+        {/* Monumental Oversized YOGESH Typography */}
+        <div className={styles.monumentStage}>
+          <div className={styles.monumentLayer} ref={typeLayerRef}>
+            <div className={styles.roleShelf}>
+              <span
+                className={styles.roleLine}
+                ref={roleRuleRef}
+                aria-hidden="true"
+              />
+              <span
+                className={styles.roleSquare}
+                ref={roleDotRef}
+                aria-hidden="true"
+              />
+              <span className={styles.roleMask}>
+                <span className={styles.roleText} ref={roleLabelRef}>
+                  FULL-STACK &amp; AI SOFTWARE ENGINEER
+                </span>
+              </span>
+            </div>
+
+            <h1 className={styles.wordmark} aria-label="Yogesh Tundiya">
+              {HERO_NAME.map((letter, idx) => (
                 <span
-                  className={styles.roleLine}
-                  ref={roleLineRef}
+                  key={idx}
+                  className={styles.charMask}
                   aria-hidden="true"
-                />
-                <span
-                  className={styles.roleAccentDot}
-                  ref={roleDotRef}
-                  aria-hidden="true"
-                />
-                <span className={styles.roleMask}>
-                  <span className={styles.roleText} ref={roleTextRef}>
-                    FULL STACK DEVELOPER
+                >
+                  <span className={styles.charGlyph} data-hero-char>
+                    {letter}
                   </span>
                 </span>
-              </div>
-
-              <div className={styles.wordmarkMask}>
-                <h1
-                  className={styles.wordmark}
-                  ref={wordmarkRef}
-                  aria-label="YOGESH"
-                >
-                  YOGESH
-                </h1>
-              </div>
-            </div>
+              ))}
+            </h1>
           </div>
         </div>
 
-        {/* Original Cutout Studio Portrait in Foreground */}
+        {/* Foreground Studio Cutout Portrait */}
         <div className={styles.portraitStage}>
-          <div className={styles.portraitScrollLayer} ref={portraitScrollRef}>
-            <div
-              className={styles.portraitParallaxLayer}
-              ref={portraitParallaxRef}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+          <div className={styles.portraitScrollWrap} ref={portraitScrollRef}>
+            <div className={styles.portraitDepthWrap} ref={portraitDepthRef}>
+              <Image
                 src="/assets/My.png"
-                alt="Yogesh Tundiya"
-                className={styles.portraitImg}
+                alt="Portrait of Yogesh Tundiya"
                 width={1678}
                 height={937}
-                fetchPriority="high"
-                decoding="async"
+                priority
+                unoptimized
+                className={styles.portraitImg}
               />
             </div>
           </div>
         </div>
 
-        {/* Left Editorial Introduction & Magnetic CTA */}
-        <div className={styles.introCluster} ref={introClusterRef}>
-          <p className={styles.introCopy}>
-            <span className={styles.introLineMask}>
-              <span className={styles.introLineInner} data-hero-intro-line>
-                <span className={styles.introPrimary}>
-                  End-to-End Web Solutions
-                </span>
-                <span className={styles.introDivider} aria-hidden="true">
+        {/* Lower-Left Editorial Value Lockup & Magnetic Actions */}
+        <div className={styles.introLockup} ref={lockupRef}>
+          <p className={styles.valueLines}>
+            <span className={styles.lineClip}>
+              <span className={styles.lineInner} data-hero-line>
+                <strong className={styles.lineStrong}>
+                  Next.js &amp; TypeScript Systems
+                </strong>
+                <span className={styles.pipeSep} aria-hidden="true">
                   |
                 </span>
               </span>
             </span>
-            <span className={styles.introLineMask}>
-              <span className={styles.introLineInner} data-hero-intro-line>
-                <span>Frontend &amp; Backend</span>
-                <span className={styles.introDivider} aria-hidden="true">
+            <span className={styles.lineClip}>
+              <span className={styles.lineInner} data-hero-line>
+                <span>Node.js APIs &amp; Applied Python ML</span>
+                <span className={styles.pipeSep} aria-hidden="true">
                   |
                 </span>
               </span>
             </span>
-            <span className={styles.introLineMask}>
-              <span className={styles.introLineInner} data-hero-intro-line>
+            <span className={styles.lineClip}>
+              <span className={styles.lineInner} data-hero-line>
                 <span>
-                  Building Digital Excellence
-                  <span className={styles.orangePeriod}>.</span>
+                  Engineered in Gujarat, India
+                  <span className={styles.accentPeriod}>.</span>
                 </span>
               </span>
             </span>
           </p>
 
-          <div className={styles.ctaWrap} ref={ctaWrapRef}>
-            <HeroAnchorButton />
+          <div className={styles.ctaCluster} ref={ctaClusterRef}>
+            <MagneticWrap strength={0.2} className={styles.ctaWrap}>
+              <a
+                href="#work"
+                className={styles.primaryCta}
+                onClick={(e) => jumpTo(e, "#work")}
+              >
+                <span className={styles.ctaDot} aria-hidden="true" />
+                <span>Selected Work</span>
+                <ArrowDownRight
+                  size={15}
+                  strokeWidth={2.2}
+                  aria-hidden="true"
+                />
+              </a>
+            </MagneticWrap>
+
+            <MagneticWrap strength={0.22} className={styles.ctaWrap}>
+              <a
+                href="#contact"
+                className={styles.secondaryCta}
+                onClick={(e) => jumpTo(e, "#contact")}
+              >
+                <span>Connect</span>
+                <ArrowUpRight size={14} strokeWidth={2.1} aria-hidden="true" />
+              </a>
+            </MagneticWrap>
           </div>
         </div>
 
-        {/* Minimal Lower-Right Scroll Cue */}
+        {/* Lower-Right Scroll Indicator */}
         <a
           href="#intro"
-          className={styles.scrollCue}
           ref={scrollCueRef}
-          onClick={handleScrollDown}
+          className={styles.scrollCue}
+          onClick={(e) => jumpTo(e, "#intro")}
           aria-label="Scroll to Introduction"
         >
           <span>SCROLL</span>
-          <span className={styles.scrollTrack} aria-hidden="true">
-            <span className={styles.scrollThumb} />
+          <span className={styles.scrollRail} aria-hidden="true">
+            <span className={styles.scrollRunner} />
           </span>
         </a>
       </div>

@@ -1,52 +1,46 @@
 import {
-  BLOG_ENTRIES,
-  CAPABILITY_ITEMS,
+  ARCHIVE_PROJECTS,
   EDUCATION_ITEMS,
   EXPERIENCE_ITEMS,
-  OTHER_CRAFTS,
-  SELECTED_WORKS,
+  EXPERTISE_DOMAINS,
+  FEATURED_PROJECTS,
+  PROTOTYPE_NOTES,
   SOCIAL_LINKS,
-  TECH_STACK,
+  WRITING_POSTS,
 } from "@/lib/data/portfolio";
 
 export const SITE_URL = "https://yogesh-tundiya.vercel.app";
 export const SITE_NAME = "Yogesh Tundiya";
 
-// Option C — Client, Studio & Senior Engineering Positioning (< 60 chars title, < 155 chars description)
 export const PRIMARY_SEO = {
-  title: "Yogesh Tundiya — Full-Stack Developer & Creative Engineer",
+  title: "Yogesh Tundiya — Full-Stack Software Engineer",
   description:
-    "Founder of Codex Infotech & Full-Stack Engineer in India. Designing and shipping high-performance Next.js web apps, AI tools, and Web3 platforms.",
+    "Full-Stack Software Engineer in Gujarat, India & Founder of CodeX Infotech. Building fast Next.js, TypeScript, Node.js, and Python web applications.",
   ogDescription:
-    "Founder & CEO at Codex Infotech. Full-Stack Developer & Creative Engineer building high-performance Next.js web applications, Python AI pipelines, and Web3 platforms.",
+    "Full-Stack Software Engineer & Founder at CodeX Infotech. Shipping Next.js, TypeScript, Node.js, and applied Python web systems.",
   googleVerification: "U3y8VCO2DjYVdYa69kUYuddE5tBunh9XgZlLKJqkmqQ",
   keywords: [
     "Yogesh Tundiya",
-    "Codex Infotech",
-    "Full-Stack Developer India",
-    "Creative Engineer",
-    "Next.js Developer",
-    "React Developer",
+    "Full-Stack Software Engineer",
+    "Next.js Developer India",
     "TypeScript Engineer",
-    "AI ML Engineer Python",
-    "Web3 Solidity Developer",
-    "Creative Frontend Developer",
-    "Freelance Full-Stack Developer",
+    "React Developer",
+    "Node.js Backend Developer",
+    "Python Machine Learning Developer",
+    "CodeX Infotech",
     "Software Engineer Gujarat",
     "Bhavnagar Software Developer",
   ],
 };
 
-/**
- * Connected Schema.org Knowledge Graph (@graph) for Google Search & Generative AI Engines (GEO):
- * Links WebSite -> ProfilePage -> Person -> Organization (Codex Infotech) -> Selected Software Projects.
- */
 export function buildPortfolioJsonLdGraph() {
   const personId = `${SITE_URL}/#person`;
   const websiteId = `${SITE_URL}/#website`;
   const orgId = `${SITE_URL}/#codex-infotech`;
   const profilePageId = `${SITE_URL}/#profilepage`;
   const worksListId = `${SITE_URL}/#selected-works`;
+
+  const allSkills = EXPERTISE_DOMAINS.flatMap((d) => d.skills);
 
   return {
     "@context": "https://schema.org",
@@ -58,7 +52,7 @@ export function buildPortfolioJsonLdGraph() {
         name: SITE_NAME,
         alternateName: [
           "Yogesh Tundiya Portfolio",
-          "Yogesh Tundiya — Codex Infotech",
+          "Yogesh Tundiya — CodeX Infotech",
         ],
         description: PRIMARY_SEO.description,
         inLanguage: "en",
@@ -67,8 +61,9 @@ export function buildPortfolioJsonLdGraph() {
       {
         "@type": "Organization",
         "@id": orgId,
-        name: "Codex Infotech",
+        name: "CodeX Infotech",
         url: SOCIAL_LINKS.codexInfotech,
+        foundingDate: "2026-01",
         founder: { "@id": personId },
         location: {
           "@type": "Place",
@@ -87,7 +82,7 @@ export function buildPortfolioJsonLdGraph() {
         url: SITE_URL,
         image: `${SITE_URL}/assets/My.png`,
         email: `mailto:${SOCIAL_LINKS.email}`,
-        jobTitle: "Founder & CEO, Full-Stack Developer & Creative Engineer",
+        jobTitle: "Full-Stack Software Engineer & Founder at CodeX Infotech",
         description: PRIMARY_SEO.ogDescription,
         worksFor: { "@id": orgId },
         affiliation: {
@@ -111,14 +106,7 @@ export function buildPortfolioJsonLdGraph() {
           SOCIAL_LINKS.twitter,
           SOCIAL_LINKS.codexInfotech,
         ],
-        knowsAbout: [
-          ...TECH_STACK.map((t) => t.title),
-          "Full-Stack Web Architecture",
-          "Creative Frontend Engineering",
-          "GSAP & Interactive Motion Systems",
-          "Predictive Machine Learning",
-          "Smart Contract Security & Auditing",
-        ],
+        knowsAbout: allSkills,
       },
       {
         "@type": "ProfilePage",
@@ -126,6 +114,7 @@ export function buildPortfolioJsonLdGraph() {
         url: SITE_URL,
         name: PRIMARY_SEO.title,
         description: PRIMARY_SEO.description,
+        dateModified: "2026-12-07",
         isPartOf: { "@id": websiteId },
         mainEntity: { "@id": personId },
         about: { "@id": personId },
@@ -134,20 +123,19 @@ export function buildPortfolioJsonLdGraph() {
       {
         "@type": "ItemList",
         "@id": worksListId,
-        name: "Selected Software & AI Engineering Projects by Yogesh Tundiya",
+        name: "Selected Software & Web Engineering Case Studies by Yogesh Tundiya",
         itemListOrder: "https://schema.org/ItemListOrderAscending",
-        numberOfItems: SELECTED_WORKS.length,
-        itemListElement: SELECTED_WORKS.map((project, index) => ({
+        numberOfItems: FEATURED_PROJECTS.length,
+        itemListElement: FEATURED_PROJECTS.map((project, index) => ({
           "@type": "ListItem",
           position: index + 1,
           item: {
-            "@type": "SoftwareApplication",
+            "@type": "CreativeWork",
             name: project.title,
-            applicationCategory: project.category,
-            operatingSystem: "Web, Cross-Platform",
+            url: `${SITE_URL}/work/${project.slug}`,
             dateCreated: project.year,
             author: { "@id": personId },
-            description: `${project.description} (${project.metric}). ${project.architectureNote}`,
+            description: project.summary,
             image: `${SITE_URL}${project.image}`,
             keywords: project.tags.join(", "),
           },
@@ -157,81 +145,78 @@ export function buildPortfolioJsonLdGraph() {
   };
 }
 
-export function buildBlogJsonLdGraph() {
+export function buildWritingJsonLdGraph() {
   const personId = `${SITE_URL}/#person`;
-  const blogUrl = `${SITE_URL}/blog`;
+  const writingUrl = `${SITE_URL}/writing`;
 
   return {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "Blog",
-        "@id": `${blogUrl}#blog`,
-        url: blogUrl,
-        name: "Yogesh Tundiya — Engineering Devlog & Technical Articles",
+        "@id": `${writingUrl}#blog`,
+        url: writingUrl,
+        name: "Yogesh Tundiya — Engineering Notes & Technical Articles",
         description:
-          "Engineering notes, 60fps motion architecture, Python ML pipelines, and Solidity security writeups by Yogesh Tundiya.",
+          "Engineering postmortems and technical writeups on Node.js stream performance, Python ML pipelines, Solidity security, and Next.js frontend engineering.",
         author: {
           "@type": "Person",
           "@id": personId,
           name: "Yogesh Tundiya",
           url: SITE_URL,
         },
-        blogPost: BLOG_ENTRIES.map((entry) => ({
-          "@type": entry.postType === "article" ? "TechArticle" : "BlogPosting",
-          "@id": `${blogUrl}#${entry.id}`,
-          headline: entry.title,
-          description: entry.excerpt,
+        blogPost: WRITING_POSTS.map((post) => ({
+          "@type": "TechArticle",
+          "@id": `${writingUrl}/${post.slug}`,
+          headline: post.title,
+          description: post.excerpt,
+          datePublished: post.publishedIso,
           author: {
             "@type": "Person",
             name: "Yogesh Tundiya",
             url: SITE_URL,
           },
-          keywords: entry.tech.join(", "),
-          url: `${blogUrl}#${entry.id}`,
+          keywords: post.tech.join(", "),
+          url: `${writingUrl}/${post.slug}`,
         })),
       },
     ],
   };
 }
 
-/**
- * Concise llmstxt.org summary for AI Search / Answer Engines (ChatGPT, Perplexity, Claude, Gemini).
- */
 export function buildLlmsSummaryMarkdown(): string {
-  const worksLines = SELECTED_WORKS.map(
+  const worksLines = FEATURED_PROJECTS.map(
     (w) =>
-      `- **${w.title}** (${w.year}, ${w.category}): ${w.description} Key outcome: ${w.metric}. Stack: ${w.tags.join(", ")}.`
+      `- **[${w.title}](${SITE_URL}/work/${w.slug})** (${w.year}, ${w.projectType}): ${w.summary}${w.liveUrl ? ` Live: ${w.liveUrl}.` : ""}${w.githubUrl ? ` Repo: ${w.githubUrl}.` : ""} Stack: ${w.tags.join(", ")}.`
   ).join("\n");
 
-  const capLines = CAPABILITY_ITEMS.map(
-    (c) => `- **${c.title}**: ${c.description}`
+  const expertiseLines = EXPERTISE_DOMAINS.map(
+    (d) => `- **${d.title}**: ${d.summary} (${d.skills.join(", ")})`
   ).join("\n");
 
   return `# Yogesh Tundiya
 
-> Founder & CEO at Codex Infotech, Full-Stack Developer & Creative Engineer based in Bhavnagar, Gujarat, India. Designing and shipping high-performance Next.js web applications, Python AI/ML pipelines, and Ethereum/Solidity platforms.
+> Full-Stack Software Engineer & Founder at CodeX Infotech based in Bhavnagar, Gujarat, India. Building production Next.js, TypeScript, Node.js, and applied Python web systems.
 
 ## Canonical Links
 
-- [Portfolio Home](${SITE_URL}/): Full-stack, AI/ML, and Web3 case studies, capabilities, and contact.
-- [Engineering Devlog](${SITE_URL}/blog): Technical articles and performance logs on GSAP motion, Node.js streams, Python ML diagnostics, and Solidity security.
-- [Full LLM Dossier](${SITE_URL}/llms-full.txt): Complete structured biography, experience history, technical stack, and full article writeups.
-- [Codex Infotech](${SOCIAL_LINKS.codexInfotech}): Software studio founded and led by Yogesh Tundiya.
+- [Portfolio Home](${SITE_URL}/): Featured engineering case studies, open-source archive, expertise, experience, and contact.
+- [Engineering Notes](${SITE_URL}/writing): Technical articles on Node.js streams, Python ML telemetry preprocessing, Solidity security, and Next.js motion.
+- [Full LLM Context](${SITE_URL}/llms-full.txt): Complete project details, open-source repositories, experience timeline, and full article text.
+- [CodeX Infotech](${SOCIAL_LINKS.codexInfotech}): Independent web engineering studio founded by Yogesh Tundiya.
 
 ## Profile Summary
 
-- **Current Role**: Founder, CEO & Lead Full-Stack Developer at Codex Infotech (Jan 2024 – Present)
-- **Academic Role**: Professor at Technoglobe Institute, Bhavnagar Center (Software Architecture, Applied AI, Cybersecurity)
-- **Education**: B.Tech in Information Technology, Gyanmanjari Innovative University (GMIU, 2023 – 2026); Diploma in Computer Engineering, GTU (2020 – 2023)
-- **Location**: Bhavnagar, Gujarat, India (IST, UTC+5:30) — Available for client projects, studio engagements, and remote engineering
-- **Core Stack**: Next.js, React, TypeScript, Node.js, Express, Python (Scikit-Learn, OCR, Telemetry ML), Solidity, MongoDB, MySQL, Docker, GSAP
+- **Current Role**: Founder & Lead Full-Stack Engineer at CodeX Infotech (Jan 2026 – Present)
+- **Teaching Role**: Technical Instructor — Software & Applied AI at Technoglobe Institute (Jul 2026 – Present)
+- **Education**: B.Tech in Information Technology, GMIU (Jul 2023 – Jun 2026); Diploma in Computer Engineering, GTU (Jul 2020 – Jun 2023)
+- **Location**: Bhavnagar, Gujarat, India (IST, UTC+5:30) — Open to full-time engineering roles, remote positions, and client projects
 
-## Core Capabilities
+## Technical Expertise
 
-${capLines}
+${expertiseLines}
 
-## Selected Case Studies
+## Featured Case Studies
 
 ${worksLines}
 
@@ -241,47 +226,56 @@ ${worksLines}
 - GitHub: ${SOCIAL_LINKS.github}
 - LinkedIn: ${SOCIAL_LINKS.linkedin}
 - X (Twitter): ${SOCIAL_LINKS.twitter}
-- Studio: ${SOCIAL_LINKS.codexInfotech}
 `;
 }
 
-/**
- * Comprehensive /llms-full.txt dossier including full work history, additional builds, and technical articles.
- */
 export function buildLlmsFullMarkdown(): string {
-  const stripHtml = (html: string) =>
-    html
-      .replace(/<pre><code>([\s\S]*?)<\/code><\/pre>/g, "\n```\n$1\n```\n")
-      .replace(/<h2>(.*?)<\/h2>/g, "\n### $1\n")
-      .replace(/<li>(.*?)<\/li>/g, "- $1")
-      .replace(/<[^>]+>/g, "")
-      .replace(/&amp;/g, "&")
-      .replace(/\n{3,}/g, "\n\n")
-      .trim();
-
   const experienceMd = EXPERIENCE_ITEMS.map(
-    (e) => `### ${e.role} — ${e.company} (${e.dateRange})\n${e.description}`
+    (e) =>
+      `### ${e.role} — ${e.company} (${e.dateRange} · ${e.badge})\n${e.description}`
   ).join("\n\n");
 
   const educationMd = EDUCATION_ITEMS.map(
-    (ed) => `- **${ed.degree}**, ${ed.school} (${ed.dateRange})`
+    (ed) => `- **${ed.degree}**, ${ed.school} (${ed.dateRange}) — ${ed.note}`
   ).join("\n");
 
-  const otherProjectsMd = OTHER_CRAFTS.map(
-    (c) => `- **${c.title}** (${c.domain}) — Stack: ${c.tags.join(", ")}`
+  const archiveMd = ARCHIVE_PROJECTS.map(
+    (a) =>
+      `- **${a.title}** (${a.year} · ${a.kindLabel}): ${a.summary}${a.liveUrl ? ` Live: ${a.liveUrl}.` : ""}${a.githubUrl ? ` GitHub: ${a.githubUrl}.` : ""} Stack: ${a.tags.join(", ")}`
   ).join("\n");
 
-  const stackMd = TECH_STACK.map(
-    (t) => `- **${t.title}**: ${t.roleNote}`
+  const protoMd = PROTOTYPE_NOTES.map(
+    (p) =>
+      `- **${p.title}** (${p.year} · ${p.domain}): ${p.summary} Stack: ${p.stack.join(", ")}`
   ).join("\n");
 
-  const articlesMd = BLOG_ENTRIES.map((b) => {
-    const body = b.articleHtml ? `\n\n${stripHtml(b.articleHtml)}` : "";
-    return `## ${b.title} (${b.date} · ${b.categoryLabel})\n\n${b.excerpt}\n\nTags: ${b.tech.join(", ")}${body}`;
+  const articlesMd = WRITING_POSTS.map((post) => {
+    const body = post.sections
+      .map((s) => {
+        const paras = s.paragraphs.join("\n\n");
+        const code = s.code
+          ? `\n\n\`\`\`${s.code.language}\n${s.code.snippet}\n\`\`\``
+          : "";
+        const bullets = s.bullets
+          ? `\n\n${s.bullets.map((b) => `- ${b}`).join("\n")}`
+          : "";
+        return `### ${s.heading}\n\n${paras}${code}${bullets}`;
+      })
+      .join("\n\n");
+
+    return `## ${post.title} (${post.publishedDate} · ${post.categoryLabel})\nURL: ${SITE_URL}/writing/${post.slug}\n\n${post.excerpt}\n\n${body}`;
   }).join("\n\n---\n\n");
 
   return `${buildLlmsSummaryMarkdown()}
 ---
+
+## Archive & Open-Source Repositories
+
+${archiveMd}
+
+## Local R&D Prototypes
+
+${protoMd}
 
 ## Professional Experience
 
@@ -291,17 +285,9 @@ ${experienceMd}
 
 ${educationMd}
 
-## Additional Engineered Projects
-
-${otherProjectsMd}
-
-## Complete Technical Stack
-
-${stackMd}
-
 ---
 
-# Engineering Devlog & Technical Writeups
+# Engineering Notes & Technical Articles
 
 ${articlesMd}
 `;

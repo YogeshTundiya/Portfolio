@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
   <rect width="100" height="100" fill="#0B0C0D"/>
-  <text x="45%" y="70%" font-size="62" font-family="Manrope, Syne, sans-serif" font-weight="800" fill="#F6F6F6" text-anchor="middle">Y</text>
+  <text x="45%" y="70%" font-size="62" font-family="Manrope, sans-serif" font-weight="700" fill="#F6F6F6" text-anchor="middle">Y</text>
   <rect x="68" y="58" width="12" height="12" fill="#FA5F05"/>
 </svg>

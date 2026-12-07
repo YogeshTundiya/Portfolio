@@ -3,701 +3,383 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
-import { gsap, registerGsapPlugins } from "@/lib/animations/gsap";
 import styles from "./CustomCursor.module.css";
 
-type Mode = "default" | "frame" | "caret" | "view" | "hidden";
-type Tone = "dark" | "light";
+type CursorState = "default" | "button" | "interactive" | "view" | "hidden";
 
-const NATIVE_SELECTOR =
-  'input:not([type="submit"]):not([type="button"]):not([type="reset"]), textarea, select, option, [contenteditable="true"], [data-cursor="native"]';
-const VIEW_SELECTOR = '[data-cursor="view"], [data-cursor="drag"]';
+const TEXT_INPUT_SELECTOR =
+  'input:not([type="submit"]):not([type="button"]):not([type="reset"]), textarea, select, [contenteditable="true"]';
+const VIEW_SELECTOR = '[data-cursor="view"]';
 const INTERACTIVE_SELECTOR =
-  '[data-cursor="link"], [data-cursor="cta"], button, summary, .nav-toggle, a';
-const DARK_SURFACE_SELECTOR = 'footer, [data-cursor-surface="dark"]';
+  'a, button, summary, [role="button"], [data-cursor="magnetic"], [data-cursor="link"], [data-cursor="button"]';
+const DARK_SECTION_SELECTOR = 'footer, [data-cursor-theme="dark"]';
 
-const RING = 30;
-const DISC = 66;
+const DEFAULT_SIZE = 28;
+const LINK_SIZE = 38;
+const VIEW_SIZE = 72;
+const BUTTON_OUTER_PAD = 6; // 3px outer outline clearance on each side
 
-interface CaretPositionLike {
-  offsetNode: Node;
-  offset: number;
-}
-
-interface CaretMetrics {
-  width: number;
-  height: number;
-  centerY: number;
-}
-
-type CaretDoc = Document & {
-  caretPositionFromPoint?: (x: number, y: number) => CaretPositionLike | null;
-  caretRangeFromPoint?: (x: number, y: number) => Range | null;
-};
-
-const selectableCache = new WeakMap<Element, boolean>();
-
-function isSelectable(el: Element): boolean {
-  const cached = selectableCache.get(el);
-  if (cached !== undefined) return cached;
-  const value = window.getComputedStyle(el).userSelect !== "none";
-  selectableCache.set(el, value);
-  return value;
-}
-
-/**
- * Measures the exact visual glyph height, stroke weight, and vertical center
- * of the text character under (x, y) across all sizes (10px micro-copy -> 160px display).
- */
-function hitTextCaret(
-  x: number,
-  y: number,
-  range: Range
-): CaretMetrics | null {
-  const doc = document as CaretDoc;
-  let node: Node | null = null;
-  let offset = 0;
-
-  if (typeof doc.caretPositionFromPoint === "function") {
-    const pos = doc.caretPositionFromPoint(x, y);
-    if (pos) {
-      node = pos.offsetNode;
-      offset = pos.offset;
-    }
-  } else if (typeof doc.caretRangeFromPoint === "function") {
-    const r = doc.caretRangeFromPoint(x, y);
-    if (r) {
-      node = r.startContainer;
-      offset = r.startOffset;
-    }
-  }
-
-  if (!node || node.nodeType !== Node.TEXT_NODE) return null;
-  const text = node.textContent ?? "";
-  if (!text.trim()) return null;
-
-  const parent = node.parentElement;
-  if (!parent || !isSelectable(parent)) return null;
-
-  let matchedRect: DOMRect | null = null;
-  let matchedChar = "";
-
-  for (const o of [offset, offset - 1]) {
-    if (o < 0 || o >= text.length) continue;
-    range.setStart(node, o);
-    range.setEnd(node, o + 1);
-    const rects = range.getClientRects();
-    for (let i = 0; i < rects.length; i++) {
-      const r = rects[i];
-      if (r.width <= 0 || r.height <= 0) continue;
-      // Scale hit tolerance with glyph size so gaps between large display letters stay smooth
-      const tolX = Math.max(4, r.height * 0.22);
-      const tolY = Math.max(2, r.height * 0.08);
-      if (
-        x >= r.left - tolX &&
-        x <= r.right + tolX &&
-        y >= r.top - tolY &&
-        y <= r.bottom + tolY
-      ) {
-        matchedRect = r;
-        matchedChar = text[o] ?? "";
-        break;
+function resolveButtonTarget(el: Element): HTMLElement | null {
+  // 1. Explicit button attribute or element inside MagneticWrap
+  const magneticWrap = el.closest('[data-cursor="magnetic"]');
+  if (magneticWrap) {
+    const child = magneticWrap.querySelector<HTMLElement>("a, button");
+    if (child) {
+      const r = child.getBoundingClientRect();
+      if (r.width >= 20 && r.width <= 360 && r.height >= 20 && r.height <= 88) {
+        return child;
       }
     }
-    if (matchedRect) break;
   }
 
-  if (!matchedRect) return null;
+  const explicit = el.closest<HTMLElement>('[data-cursor="button"]');
+  if (explicit) {
+    const r = explicit.getBoundingClientRect();
+    if (r.width >= 20 && r.width <= 360 && r.height >= 20 && r.height <= 88) {
+      return explicit;
+    }
+  }
 
-  const cs = window.getComputedStyle(parent);
-  const fontSize = parseFloat(cs.fontSize) || matchedRect.height * 0.75;
-  const isUpper =
-    cs.textTransform === "uppercase" ||
-    (fontSize >= 24 && /^[A-Z0-9.!?:;'"-]$/.test(matchedChar));
+  // 2. Native <button> or [role="button"] (excluding wide accordion/table rows)
+  const btn = el.closest<HTMLElement>('button, [role="button"]');
+  if (btn) {
+    const r = btn.getBoundingClientRect();
+    if (r.width >= 24 && r.width <= 340 && r.height >= 24 && r.height <= 84) {
+      return btn;
+    }
+    return null;
+  }
 
-  // Uppercase text sits between cap-top and baseline (no descender space below baseline);
-  // mixed-case text spans ascenders through descenders.
-  const height = isUpper
-    ? Math.min(220, Math.max(10, fontSize * 0.8))
-    : Math.min(220, Math.max(12, fontSize * 1.04));
+  // 3. Anchor <a> styled visually as a boxed/filled button or pill
+  const anchor = el.closest<HTMLElement>("a");
+  if (anchor) {
+    const r = anchor.getBoundingClientRect();
+    if (r.width >= 40 && r.width <= 340 && r.height >= 28 && r.height <= 84) {
+      const cs = window.getComputedStyle(anchor);
+      const bg = cs.backgroundColor;
+      const hasFill =
+        bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent" && bg !== "";
+      const hasFullBorder =
+        parseFloat(cs.borderTopWidth) >= 1 &&
+        parseFloat(cs.borderBottomWidth) >= 1 &&
+        parseFloat(cs.borderLeftWidth) >= 1 &&
+        parseFloat(cs.borderRightWidth) >= 1;
+      if (hasFill || hasFullBorder) {
+        return anchor;
+      }
+    }
+  }
 
-  // In OpenType metrics (Inter / Manrope / Syne), unused descender space occupies the bottom
-  // ~20% of the Range inline box on uppercase lines, shifting visual cap center slightly above 50%.
-  const centerY = isUpper
-    ? matchedRect.top + matchedRect.height * 0.455
-    : matchedRect.top + matchedRect.height * 0.505;
-
-  const width = Math.min(4, Math.max(1.9, fontSize * 0.026));
-
-  return { width, height, centerY };
-}
-
-function hasVisibleEdge(
-  widthProp: string,
-  styleProp: string,
-  colorProp: string
-): boolean {
-  return (
-    parseFloat(widthProp) > 0 &&
-    styleProp !== "none" &&
-    !/rgba\([^)]*,\s*0\)$/.test(colorProp)
-  );
-}
-
-function hasVisibleBox(style: CSSStyleDeclaration): boolean {
-  const bg = style.backgroundColor;
-  const hasBg =
-    bg !== "transparent" && !/rgba\(\s*0,\s*0,\s*0,\s*0\s*\)/.test(bg);
-  if (hasBg) return true;
-
-  return (
-    hasVisibleEdge(
-      style.borderTopWidth,
-      style.borderTopStyle,
-      style.borderTopColor
-    ) ||
-    hasVisibleEdge(
-      style.borderBottomWidth,
-      style.borderBottomStyle,
-      style.borderBottomColor
-    ) ||
-    hasVisibleEdge(
-      style.borderLeftWidth,
-      style.borderLeftStyle,
-      style.borderLeftColor
-    ) ||
-    hasVisibleEdge(
-      style.borderRightWidth,
-      style.borderRightStyle,
-      style.borderRightColor
-    )
-  );
+  return null;
 }
 
 export function CustomCursor() {
   const pathname = usePathname();
   const rootRef = useRef<HTMLDivElement>(null);
-  const shapeRef = useRef<HTMLDivElement>(null);
-  const iconRef = useRef<HTMLDivElement>(null);
-  const iconGlideRef = useRef<HTMLSpanElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLDivElement>(null);
-  const rippleRef = useRef<HTMLDivElement>(null);
-  const resetRef = useRef<(() => void) | null>(null);
+  const labelRef = useRef<HTMLSpanElement>(null);
+  const resetStateRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
-    registerGsapPlugins();
-
     const root = rootRef.current;
-    const shape = shapeRef.current;
-    const icon = iconRef.current;
-    const iconGlide = iconGlideRef.current;
+    const ring = ringRef.current;
     const dot = dotRef.current;
-    const ripple = rippleRef.current;
-    if (!root || !shape || !icon || !iconGlide || !dot || !ripple) return;
+    const label = labelRef.current;
+    if (!root || !ring || !dot || !label) return;
 
-    const finePointerMq = window.matchMedia(
-      "(pointer: fine) and (hover: hover)"
-    );
-    const reducedMotionMq = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    );
+    const fineMq = window.matchMedia("(pointer: fine) and (hover: hover)");
+    const reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    let cleanup: (() => void) | null = null;
+    let teardownFn: (() => void) | null = null;
 
-    const teardown = () => {
-      cleanup?.();
-      cleanup = null;
-      resetRef.current = null;
-      document.documentElement.classList.remove(
-        "has-orbital-cursor",
-        "orbital-cursor-selecting"
-      );
+    const cleanup = () => {
+      teardownFn?.();
+      teardownFn = null;
+      resetStateRef.current = null;
+      document.documentElement.classList.remove("has-custom-cursor");
     };
 
-    const setup = () => {
-      teardown();
-      if (!finePointerMq.matches || reducedMotionMq.matches) {
+    const mount = () => {
+      cleanup();
+      if (!fineMq.matches || reducedMq.matches) {
         root.style.display = "none";
         return;
       }
 
       root.style.display = "block";
-      document.documentElement.classList.add("has-orbital-cursor");
-      gsap.set(root, { opacity: 0 });
-      gsap.set(ripple, { xPercent: -50, yPercent: -50 });
+      document.documentElement.classList.add("has-custom-cursor");
 
-      const glyphRange = document.createRange();
+      let px = window.innerWidth / 2;
+      let py = window.innerHeight / 2;
+      let rx = px;
+      let ry = py;
+      let rvx = 0;
+      let rvy = 0;
+      let dx = px;
+      let dy = py;
 
-      let pointerX = window.innerWidth / 2;
-      let pointerY = window.innerHeight / 2;
-      let hoverEl: Element | null = null;
-      let needsResolve = true;
-      let lastMoveAt = performance.now();
+      let rw = DEFAULT_SIZE;
+      let rh = DEFAULT_SIZE;
+      let rr = DEFAULT_SIZE / 2;
 
-      let mode: Mode = "default";
-      let tone: Tone = "dark";
+      let entered = false;
+      let pressed = false;
+      let sleeping = true;
+      let lastMove = performance.now();
+      let state: CursorState = "default";
       let onDark = false;
-
-      // Frame target
-      let frameMeasureEl: HTMLElement | null = null;
-      let frameBoxed = false;
-      let frameRadius = 0;
-
-      // Caret target
-      let caretW = 2;
-      let caretH = 18;
-      let caretLineY = pointerY;
-
-      const s = {
-        x: pointerX,
-        y: pointerY,
-        vx: 0,
-        vy: 0,
-        w: RING,
-        h: RING,
-        vw: 0,
-        vh: 0,
-        r: RING / 2,
-        press: 1,
-        vPress: 0,
-        opacity: 1,
-      };
-      const g = {
-        x: pointerX,
-        y: pointerY,
-        w: RING,
-        h: RING,
-        r: RING / 2,
-        press: 1,
-        opacity: 1,
-      };
-      const d = { x: pointerX, y: pointerY, vx: 0, vy: 0, scale: 1, opacity: 1 };
-
-      let hasEntered = false;
-      let tabVisible = true;
-      let pointerDown = false;
-      let sleeping = false;
-      let settledFor = 0;
-      let idleFlag = false;
-      let openBoxFlag = false;
+      let targetEl: Element | null = null;
+      let lockedButtonEl: HTMLElement | null = null;
+      let lockedButtonRadius = 0;
+      let dirtyResolve = true;
+      let rafId = 0;
+      let lastFrame = performance.now();
 
       const wake = () => {
-        sleeping = false;
-        settledFor = 0;
-      };
-
-      const setIdle = (idle: boolean) => {
-        if (idle === idleFlag) return;
-        idleFlag = idle;
-        shape.dataset.idle = idle ? "true" : "false";
-      };
-
-      const setOpenBox = (isOpen: boolean) => {
-        if (isOpen === openBoxFlag) return;
-        openBoxFlag = isOpen;
-        shape.dataset.openbox = isOpen ? "true" : "false";
-      };
-
-      const setMode = (next: Mode, nextTone: Tone = "dark") => {
-        if (next === mode && nextTone === tone) return;
-        const prev = mode;
-        mode = next;
-        tone = nextTone;
-        shape.dataset.mode = next;
-        shape.dataset.tone = nextTone;
-        icon.dataset.tone = nextTone;
-
-        if (next === "view") {
-          gsap.to(icon, { opacity: 1, duration: 0.2, overwrite: "auto" });
-          gsap.fromTo(
-            iconGlide,
-            { x: -10, y: 10, scale: 0.6, opacity: 0, rotate: -20 },
-            {
-              x: 0,
-              y: 0,
-              scale: 1,
-              opacity: 1,
-              rotate: 0,
-              duration: 0.45,
-              ease: "expo.out",
-              overwrite: "auto",
-            }
-          );
-        } else if (prev === "view") {
-          gsap.to(iconGlide, {
-            x: 8,
-            y: -8,
-            opacity: 0,
-            duration: 0.18,
-            ease: "power2.in",
-            overwrite: "auto",
-          });
-          gsap.to(icon, { opacity: 0, duration: 0.18, overwrite: "auto" });
+        if (sleeping) {
+          sleeping = false;
+          lastFrame = performance.now();
         }
       };
 
-      const resolve = () => {
-        needsResolve = false;
-        const el = hoverEl;
+      const clearLock = () => {
+        lockedButtonEl = null;
+        lockedButtonRadius = 0;
+      };
 
-        if (!el) {
-          frameMeasureEl = null;
-          setOpenBox(false);
-          setMode("default");
+      const resolveHover = () => {
+        dirtyResolve = false;
+        const el = targetEl;
+        if (!el || !el.isConnected) {
+          clearLock();
+          state = "default";
+          root.dataset.state = "default";
           return;
         }
 
-        if (el.closest(NATIVE_SELECTOR)) {
-          frameMeasureEl = null;
-          setOpenBox(false);
-          setMode("hidden");
+        const isDark = el.closest(DARK_SECTION_SELECTOR) !== null;
+        if (isDark !== onDark) {
+          onDark = isDark;
+          root.dataset.dark = isDark ? "true" : "false";
+        }
+
+        if (el.closest(TEXT_INPUT_SELECTOR)) {
+          clearLock();
+          state = "hidden";
+          root.dataset.state = "hidden";
           return;
         }
 
-        const dark = el.closest(DARK_SURFACE_SELECTOR) !== null;
-        if (dark !== onDark) {
-          onDark = dark;
-          root.dataset.dark = dark ? "true" : "false";
-        }
-
-        // 1. Images / projects -> disc with arrow
-        const viewEl = el.closest(VIEW_SELECTOR) as HTMLElement | null;
-        if (viewEl) {
-          frameMeasureEl = null;
-          setOpenBox(false);
-          const attr = viewEl.getAttribute("data-cursor-tone");
-          const t: Tone =
-            attr === "light" || attr === "dark"
-              ? attr
-              : dark
-                ? "light"
-                : "dark";
-          setMode("view", t);
+        const viewMatch = el.closest(VIEW_SELECTOR);
+        if (viewMatch) {
+          clearLock();
+          state = "view";
+          const customLabel = viewMatch.getAttribute("data-cursor-label");
+          label.textContent = customLabel || "VIEW";
+          root.dataset.state = "view";
           return;
         }
 
-        // 2. Buttons, links, nav items, skill pills, and accordion boxes -> exact frame
-        const inter = el.closest(INTERACTIVE_SELECTOR) as HTMLElement | null;
-        if (inter) {
-          // For expandable accordion buttons (aria-expanded), measure the full item box
-          // (closed row when closed; full open box when expanded so the frame never cuts through the open card!)
-          const isAccordionBtn =
-            inter.hasAttribute("aria-expanded") &&
-            !inter.classList.contains("nav-toggle");
-          const isExpanded =
-            isAccordionBtn && inter.getAttribute("aria-expanded") === "true";
-          const targetBox =
-            isAccordionBtn && inter.parentElement ? inter.parentElement : inter;
-
-          const rect = targetBox.getBoundingClientRect();
-          const maxAllowedH = isAccordionBtn ? 560 : 260;
-
-          if (
-            rect.width > 4 &&
-            rect.height > 4 &&
-            rect.width < window.innerWidth * 0.97 &&
-            rect.height < maxAllowedH
-          ) {
-            if (targetBox !== frameMeasureEl) {
-              frameMeasureEl = targetBox;
-              const style = window.getComputedStyle(targetBox);
-              frameBoxed = isAccordionBtn || hasVisibleBox(style);
-              frameRadius = parseFloat(style.borderTopLeftRadius) || 0;
-            }
-            setOpenBox(isExpanded || rect.width * rect.height > 65000);
-            setMode("frame");
-            return;
+        const btnTarget = resolveButtonTarget(el);
+        if (btnTarget) {
+          if (lockedButtonEl !== btnTarget) {
+            lockedButtonEl = btnTarget;
+            const cs = window.getComputedStyle(btnTarget);
+            const parsedRadius = parseFloat(cs.borderTopLeftRadius) || 0;
+            lockedButtonRadius = parsedRadius;
           }
-        }
-        frameMeasureEl = null;
-        setOpenBox(false);
-
-        // 3. Plain text -> adaptive caret pip |
-        const caret = hitTextCaret(pointerX, pointerY, glyphRange);
-        if (caret) {
-          caretW = caret.width;
-          caretH = caret.height;
-          caretLineY = caret.centerY;
-          setMode("caret");
+          state = "button";
+          root.dataset.state = "button";
           return;
         }
 
-        setMode("default");
-      };
+        clearLock();
 
-      const computeGoal = () => {
-        switch (mode) {
-          case "frame": {
-            if (!frameMeasureEl || !frameMeasureEl.isConnected) {
-              needsResolve = true;
-              break;
-            }
-            const r = frameMeasureEl.getBoundingClientRect();
-            const padX = frameBoxed ? 0 : 7;
-            const padY = frameBoxed ? 0 : 4;
-            const w = r.width + padX * 2;
-            const h = r.height + padY * 2;
-            const cx = r.left + r.width / 2;
-            const cy = r.top + r.height / 2;
-            g.w = w;
-            g.h = h;
-            g.r = Math.min(Math.min(w, h) / 2, frameRadius);
-            g.x = frameBoxed ? cx : cx + (pointerX - cx) * 0.04;
-            g.y = frameBoxed ? cy : cy + (pointerY - cy) * 0.06;
-            g.press = pointerDown ? 0.97 : 1;
-            g.opacity = 1;
-            break;
-          }
-          case "caret":
-            g.w = caretW;
-            g.h = caretH;
-            g.r = caretW * 0.5;
-            g.x = pointerX;
-            g.y = caretLineY;
-            g.press = 1;
-            g.opacity = 1;
-            break;
-          case "view":
-            g.w = DISC;
-            g.h = DISC;
-            g.r = DISC / 2;
-            g.x = pointerX;
-            g.y = pointerY;
-            g.press = pointerDown ? 0.88 : 1;
-            g.opacity = 1;
-            break;
-          case "hidden":
-            g.w = 10;
-            g.h = 10;
-            g.r = 5;
-            g.x = pointerX;
-            g.y = pointerY;
-            g.press = 1;
-            g.opacity = 0;
-            break;
-          default:
-            g.w = RING;
-            g.h = RING;
-            g.r = RING / 2;
-            g.x = pointerX;
-            g.y = pointerY;
-            g.press = pointerDown ? 0.78 : 1;
-            g.opacity = 1;
+        if (el.closest(INTERACTIVE_SELECTOR)) {
+          state = "interactive";
+          root.dataset.state = "interactive";
+          return;
         }
+
+        state = "default";
+        root.dataset.state = "default";
       };
 
-      const snap = (x: number, y: number) => {
-        pointerX = x;
-        pointerY = y;
-        s.x = x;
-        s.y = y;
-        s.vx = 0;
-        s.vy = 0;
-        d.x = x;
-        d.y = y;
-        d.vx = 0;
-        d.vy = 0;
+      const step = (now: number) => {
+        rafId = window.requestAnimationFrame(step);
+        if (!entered || sleeping) {
+          lastFrame = now;
+          return;
+        }
+
+        const dt = Math.min(0.032, Math.max(0.004, (now - lastFrame) / 1000));
+        lastFrame = now;
+
+        if (dirtyResolve) resolveHover();
+
+        // Center dot always tracks the live pointer immediately
+        const dotLerp = 1 - Math.exp(-38 * dt);
+        dx += (px - dx) * dotLerp;
+        dy += (py - dy) * dotLerp;
+
+        // Determine target ring center, width, height, and corner radius
+        let tx = px;
+        let ty = py;
+        let tw = DEFAULT_SIZE;
+        let th = DEFAULT_SIZE;
+        let tr = DEFAULT_SIZE / 2;
+
+        if (state === "button" && lockedButtonEl) {
+          if (!lockedButtonEl.isConnected) {
+            clearLock();
+            state = "default";
+            root.dataset.state = "default";
+          } else {
+            const rect = lockedButtonEl.getBoundingClientRect();
+            tx = rect.left + rect.width / 2;
+            ty = rect.top + rect.height / 2;
+            tw = rect.width + BUTTON_OUTER_PAD;
+            th = rect.height + BUTTON_OUTER_PAD;
+            tr =
+              lockedButtonRadius > 0
+                ? Math.min(
+                    Math.min(tw, th) / 2,
+                    lockedButtonRadius + BUTTON_OUTER_PAD / 2
+                  )
+                : 0;
+          }
+        } else if (state === "interactive") {
+          tw = LINK_SIZE;
+          th = LINK_SIZE;
+          tr = LINK_SIZE / 2;
+        } else if (state === "view") {
+          tw = VIEW_SIZE;
+          th = VIEW_SIZE;
+          tr = VIEW_SIZE / 2;
+        }
+
+        // Critically-damped spring for ring position (smooth snap-in & smooth release back to cursor)
+        const k = state === "view" ? 310 : state === "button" ? 460 : 440;
+        const d = state === "view" ? 26 : state === "button" ? 38 : 34;
+        rvx += ((tx - rx) * k - rvx * d) * dt;
+        rvy += ((ty - ry) * k - rvy * d) * dt;
+        rx += rvx * dt;
+        ry += rvy * dt;
+
+        // Smooth exponential morph for width, height, and border-radius
+        const morphLerp = 1 - Math.exp(-20 * dt);
+        rw += (tw - rw) * morphLerp;
+        rh += (th - rh) * morphLerp;
+        rr += (tr - rr) * morphLerp;
+
+        const pressScale =
+          pressed && state !== "button" ? 0.88 : pressed ? 0.97 : 1;
+
+        ring.style.width = `${rw.toFixed(2)}px`;
+        ring.style.height = `${rh.toFixed(2)}px`;
+        ring.style.borderRadius = `${Math.max(0, rr).toFixed(2)}px`;
+        ring.style.transform = `translate3d(${rx.toFixed(2)}px, ${ry.toFixed(
+          2
+        )}px, 0) translate(-50%, -50%) scale(${pressScale})`;
+
+        dot.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(
+          2
+        )}px, 0) translate(-50%, -50%)`;
+
+        const residual =
+          Math.hypot(tx - rx, ty - ry) +
+          Math.hypot(rvx, rvy) * 0.02 +
+          Math.hypot(px - dx, py - dy) +
+          Math.abs(tw - rw) +
+          Math.abs(th - rh) +
+          Math.abs(tr - rr);
+
+        if (
+          residual < 0.08 &&
+          now - lastMove > 480 &&
+          !pressed &&
+          state !== "button"
+        ) {
+          sleeping = true;
+        }
       };
 
       const onPointerMove = (e: PointerEvent) => {
-        wake();
-        pointerX = e.clientX;
-        pointerY = e.clientY;
-        hoverEl = e.target as Element | null;
-        needsResolve = true;
-        lastMoveAt = performance.now();
-        setIdle(false);
+        if (e.pointerType === "touch") return;
+        px = e.clientX;
+        py = e.clientY;
+        targetEl = e.target as Element | null;
+        dirtyResolve = true;
+        lastMove = performance.now();
 
-        if (!hasEntered) {
-          hasEntered = true;
-          snap(e.clientX, e.clientY);
-          gsap.to(root, { opacity: 1, duration: 0.25, ease: "power2.out" });
+        if (!entered) {
+          entered = true;
+          rx = px;
+          ry = py;
+          dx = px;
+          dy = py;
+          rw = DEFAULT_SIZE;
+          rh = DEFAULT_SIZE;
+          rr = DEFAULT_SIZE / 2;
+          root.dataset.visible = "true";
         }
+        wake();
       };
 
-      const onPointerDown = (e: PointerEvent) => {
+      const onPointerDown = () => {
+        pressed = true;
+        root.dataset.pressed = "true";
         wake();
-        pointerDown = true;
-        s.vPress -= 4;
-        if (mode === "default" || mode === "view") {
-          gsap.killTweensOf(ripple);
-          gsap.fromTo(
-            ripple,
-            { x: e.clientX, y: e.clientY, scale: 0.5, opacity: 0.7 },
-            { scale: 2, opacity: 0, duration: 0.55, ease: "expo.out" }
-          );
-        }
       };
 
       const onPointerUp = (e: PointerEvent) => {
+        pressed = false;
+        root.dataset.pressed = "false";
+        targetEl = e.target as Element | null;
+        dirtyResolve = true;
         wake();
-        pointerDown = false;
-        s.vPress += 3;
-        hoverEl = e.target as Element | null;
-        // Re-evaluate after click so opening/closing an accordion immediately updates the frame!
-        window.requestAnimationFrame(() => {
-          wake();
-          frameMeasureEl = null;
-          needsResolve = true;
-        });
       };
 
       const onScroll = () => {
+        if (!entered) return;
+        targetEl = document.elementFromPoint(px, py);
+        dirtyResolve = true;
         wake();
-        if (!hasEntered) return;
-        hoverEl = document.elementFromPoint(pointerX, pointerY);
-        needsResolve = true;
       };
 
       const onMouseOut = (e: MouseEvent) => {
         if (!e.relatedTarget) {
-          gsap.to(root, { opacity: 0, duration: 0.2, overwrite: "auto" });
+          clearLock();
+          targetEl = null;
+          state = "default";
+          root.dataset.state = "default";
+          root.dataset.visible = "false";
+          wake();
         }
       };
 
       const onMouseOver = () => {
-        if (!hasEntered) return;
-        wake();
-        gsap.to(root, { opacity: 1, duration: 0.2, overwrite: "auto" });
-      };
-
-      const onVisibility = () => {
-        tabVisible = document.visibilityState === "visible";
-        if (tabVisible) wake();
-      };
-
-      let rafId = 0;
-      let lastNow = performance.now();
-      let lw = -1;
-      let lh = -1;
-      let lr = -1;
-
-      const tick = (now: number) => {
-        rafId = requestAnimationFrame(tick);
-        if (!tabVisible || !hasEntered || sleeping) {
-          lastNow = now;
-          return;
-        }
-
-        const dt = Math.min(0.032, Math.max(0.001, (now - lastNow) / 1000));
-        lastNow = now;
-
-        if (needsResolve) resolve();
-        computeGoal();
-
-        let posK = 360;
-        let posD = 26;
-        if (mode === "frame") {
-          posK = 740;
-          posD = 48;
-        } else if (mode === "caret") {
-          posK = 1350;
-          posD = 70;
-        } else if (mode === "view") {
-          posK = 340;
-          posD = 25;
-        }
-
-        const sub = dt / 2;
-        for (let i = 0; i < 2; i++) {
-          s.vx += ((g.x - s.x) * posK - s.vx * posD) * sub;
-          s.vy += ((g.y - s.y) * posK - s.vy * posD) * sub;
-          s.x += s.vx * sub;
-          s.y += s.vy * sub;
-
-          s.vw += ((g.w - s.w) * 460 - s.vw * 34) * sub;
-          s.vh += ((g.h - s.h) * 460 - s.vh * 34) * sub;
-          s.w = Math.max(1.5, s.w + s.vw * sub);
-          s.h = Math.max(1.5, s.h + s.vh * sub);
-
-          s.vPress += ((g.press - s.press) * 480 - s.vPress * 24) * sub;
-          s.press = Math.max(0.6, s.press + s.vPress * sub);
-
-          d.vx += ((pointerX - d.x) * 1700 - d.vx * 66) * sub;
-          d.vy += ((pointerY - d.y) * 1700 - d.vy * 66) * sub;
-          d.x += d.vx * sub;
-          d.y += d.vy * sub;
-        }
-
-        const ease = 1 - Math.exp(-20 * dt);
-        s.r += (g.r - s.r) * ease;
-        s.opacity += (g.opacity - s.opacity) * ease;
-
-        const dotTarget = mode === "default" ? 1 : 0;
-        d.opacity += (dotTarget - d.opacity) * ease;
-        d.scale +=
-          ((mode === "default" ? (pointerDown ? 1.4 : 1) : 0.3) - d.scale) *
-          ease;
-
-        const speed = Math.hypot(s.vx, s.vy);
-        const stretch =
-          mode === "default" ? Math.min(0.22, speed * 0.00022) : 0;
-        const angle =
-          stretch > 0.004 ? (Math.atan2(s.vy, s.vx) * 180) / Math.PI : 0;
-        const sx = (1 + stretch) * s.press;
-        const sy = (1 - stretch * 0.55) * s.press;
-
-        if (Math.abs(s.w - lw) > 0.04) {
-          lw = s.w;
-          shape.style.width = `${s.w.toFixed(2)}px`;
-        }
-        if (Math.abs(s.h - lh) > 0.04) {
-          lh = s.h;
-          shape.style.height = `${s.h.toFixed(2)}px`;
-        }
-        if (Math.abs(s.r - lr) > 0.05) {
-          lr = s.r;
-          shape.style.borderRadius = `${s.r.toFixed(2)}px`;
-        }
-        shape.style.opacity = s.opacity.toFixed(3);
-        shape.style.transform = `translate3d(${s.x.toFixed(2)}px, ${s.y.toFixed(2)}px, 0) translate(-50%, -50%) rotate(${angle.toFixed(1)}deg) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
-
-        dot.style.opacity = d.opacity.toFixed(3);
-        dot.style.transform = `translate3d(${d.x.toFixed(2)}px, ${d.y.toFixed(2)}px, 0) translate(-50%, -50%) scale(${d.scale.toFixed(3)})`;
-
-        if (mode === "view" || parseFloat(icon.style.opacity || "0") > 0.01) {
-          const px = Math.max(-5, Math.min(5, s.vx * 0.006));
-          const py = Math.max(-5, Math.min(5, s.vy * 0.006));
-          icon.style.transform = `translate3d(${(s.x + px).toFixed(2)}px, ${(s.y + py).toFixed(2)}px, 0) translate(-50%, -50%) scale(${s.press.toFixed(3)})`;
-        }
-
-        if (mode === "caret" && now - lastMoveAt > 450) {
-          setIdle(true);
-        }
-
-        const settled =
-          speed < 0.2 &&
-          Math.abs(g.w - s.w) + Math.abs(g.h - s.h) < 0.06 &&
-          Math.abs(g.press - s.press) < 0.003 &&
-          Math.abs(s.vw) + Math.abs(s.vh) < 0.2 &&
-          Math.hypot(d.vx, d.vy) < 0.2;
-
-        // Keep running briefly after clicks so accordion height animations track smoothly
-        if (settled && now - lastMoveAt > 650) {
-          settledFor += dt;
-          if (settledFor > 0.45) sleeping = true;
-        } else {
-          settledFor = 0;
+        if (entered) {
+          root.dataset.visible = "true";
+          wake();
         }
       };
 
-      rafId = requestAnimationFrame(tick);
-
-      resetRef.current = () => {
-        wake();
-        frameMeasureEl = null;
-        pointerDown = false;
-        hoverEl = null;
-        needsResolve = true;
-        setOpenBox(false);
-        setMode("default");
-      };
-
-      shape.dataset.mode = "default";
-      shape.dataset.tone = "dark";
-      shape.dataset.idle = "false";
-      shape.dataset.openbox = "false";
+      root.dataset.state = "default";
+      root.dataset.visible = "false";
       root.dataset.dark = "false";
+
+      resetStateRef.current = () => {
+        clearLock();
+        state = "default";
+        pressed = false;
+        targetEl = document.elementFromPoint(px, py);
+        dirtyResolve = true;
+        root.dataset.state = "default";
+        root.dataset.pressed = "false";
+        wake();
+      };
 
       window.addEventListener("pointermove", onPointerMove, { passive: true });
       window.addEventListener("pointerdown", onPointerDown, { passive: true });
@@ -705,47 +387,44 @@ export function CustomCursor() {
       window.addEventListener("scroll", onScroll, { passive: true });
       document.addEventListener("mouseout", onMouseOut);
       document.addEventListener("mouseover", onMouseOver);
-      document.addEventListener("visibilitychange", onVisibility);
 
-      cleanup = () => {
-        cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(step);
+
+      teardownFn = () => {
+        window.cancelAnimationFrame(rafId);
         window.removeEventListener("pointermove", onPointerMove);
         window.removeEventListener("pointerdown", onPointerDown);
         window.removeEventListener("pointerup", onPointerUp);
         window.removeEventListener("scroll", onScroll);
-        window.removeEventListener("mouseout", onMouseOut);
+        document.removeEventListener("mouseout", onMouseOut);
         document.removeEventListener("mouseover", onMouseOver);
-        document.removeEventListener("visibilitychange", onVisibility);
-        gsap.killTweensOf([root, icon, iconGlide, ripple]);
-        glyphRange.detach();
       };
     };
 
-    setup();
-    finePointerMq.addEventListener("change", setup);
-    reducedMotionMq.addEventListener("change", setup);
+    mount();
+    fineMq.addEventListener("change", mount);
+    reducedMq.addEventListener("change", mount);
 
     return () => {
-      finePointerMq.removeEventListener("change", setup);
-      reducedMotionMq.removeEventListener("change", setup);
-      teardown();
+      fineMq.removeEventListener("change", mount);
+      reducedMq.removeEventListener("change", mount);
+      cleanup();
     };
   }, []);
 
   useEffect(() => {
-    resetRef.current?.();
+    resetStateRef.current?.();
   }, [pathname]);
 
   return (
-    <div className={styles.root} ref={rootRef} aria-hidden="true">
-      <div className={styles.ripple} ref={rippleRef} />
-      <div className={styles.shape} ref={shapeRef} />
-      <div className={styles.icon} ref={iconRef}>
-        <span className={styles.iconGlide} ref={iconGlideRef}>
-          <ArrowUpRight size={22} strokeWidth={1.8} />
+    <div className={styles.cursorRoot} ref={rootRef} aria-hidden="true">
+      <div className={styles.cursorRing} ref={ringRef}>
+        <span className={styles.viewContent}>
+          <span ref={labelRef}>VIEW</span>
+          <ArrowUpRight size={13} strokeWidth={2.2} />
         </span>
       </div>
-      <div className={styles.dot} ref={dotRef} />
+      <div className={styles.cursorDot} ref={dotRef} />
     </div>
   );
 }

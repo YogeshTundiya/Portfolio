@@ -1,201 +1,160 @@
-/* ==========================================================================
-   IMMERSIVE STACKING FOOTER — RISES OVER CONTACT SECTION ON DESKTOP
-   ========================================================================== */
-
 .footerStage {
   position: relative;
-  z-index: 6;
+  z-index: 4;
   width: 100%;
-  background-color: #0B0C0D;
-  color: #F6F6F6;
-  border-top: 2px solid #FA5F05;
-  box-shadow: 0 -28px 70px rgba(11, 12, 13, 0.24);
+  background-color: #0E0F12;
+  color: #F5F4EF;
+  border-top: 1px solid rgba(245, 244, 239, 0.14);
+  padding: clamp(4.75rem, 8.5vw, 7.5rem) var(--studio-gutter) 2.5rem;
   overflow: hidden;
 }
 
-.footerInner {
-  width: 100%;
-  padding: clamp(5rem, 9vw, 8.5rem) var(--studio-gutter) clamp(2.5rem, 4vw, 3.5rem);
+.container {
+  max-width: var(--container-max);
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: clamp(4rem, 7vw, 6.5rem);
+  gap: clamp(3.5rem, 6vw, 5.5rem);
 }
 
 .upperGrid {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: clamp(2rem, 3vw, 3rem);
+  grid-template-columns: minmax(0, 1.45fr) repeat(2, minmax(0, 0.55fr));
+  gap: 2.5rem;
   align-items: start;
 }
 
-.statementBlock {
-  grid-column: 1 / span 6;
+.statementCol {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 0.95rem;
 }
 
-.chapterTag {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgba(246, 246, 246, 0.58);
+.closingLine {
+  font-family: var(--font-heading);
+  font-size: clamp(1.65rem, 3vw, 2.85rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.028em;
+  color: #F5F4EF;
+  max-width: 22ch;
 }
 
-.orangeDotSmall {
-  width: 6px;
-  height: 6px;
-  background-color: #FA5F05;
-}
-
-.closingStatement {
-  font-family: var(--font-editorial);
-  font-size: clamp(1.75rem, 3.3vw, 3.2rem);
-  font-weight: 800;
-  line-height: 1.06;
-  letter-spacing: -0.03em;
-  color: #F6F6F6;
-  max-width: 20ch;
-  margin: 0;
-}
-
-.orangeText {
-  color: #FA5F05;
+.emberDot {
+  color: var(--color-accent);
 }
 
 .navCol {
-  grid-column: 7 / span 3;
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
 }
 
-.socialCol {
-  grid-column: 10 / span 3;
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-}
-
-.colHeading {
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgba(246, 246, 246, 0.45);
-  margin-bottom: 0.5rem;
+.colLabel {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(245, 244, 239, 0.56);
+  margin-bottom: 0.25rem;
 }
 
 .footerLink {
-  font-size: 0.88rem;
-  font-weight: 500;
-  color: rgba(246, 246, 246, 0.82);
-  transition: color 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.35rem;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  color: rgba(245, 244, 239, 0.84);
   align-self: flex-start;
+  transition: color var(--transition-fast), transform 0.25s var(--ease-out-expo);
 }
 
 .footerLink:hover {
-  color: #FA5F05;
+  color: var(--color-accent);
   transform: translateX(4px);
 }
 
-.wordmarkWrap {
-  border-top: 1px solid rgba(246, 246, 246, 0.12);
-  border-bottom: 1px solid rgba(246, 246, 246, 0.12);
-  padding: clamp(1.5rem, 3vw, 2.75rem) 0;
+.wordmarkBand {
+  border-top: 1px solid rgba(245, 244, 239, 0.12);
+  border-bottom: 1px solid rgba(245, 244, 239, 0.12);
+  padding: clamp(1.4rem, 2.8vw, 2.5rem) 0;
   overflow: hidden;
 }
 
-.monumentalWordmark {
-  font-family: var(--font-editorial);
-  font-size: clamp(2.1rem, 8.1vw, 9.5rem);
-  font-weight: 800;
-  line-height: 0.88;
-  letter-spacing: -0.045em;
-  text-transform: uppercase;
-  color: #F6F6F6;
+.monumentSignature {
+  font-family: var(--font-heading);
+  font-size: clamp(2.15rem, 8.2vw, 8.8rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+  color: #F5F4EF;
   white-space: nowrap;
-  margin: 0;
-  will-change: transform;
+  will-change: transform, opacity;
 }
 
 .bottomBar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
-  flex-wrap: wrap;
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(246, 246, 246, 0.56);
+  gap: 1.25rem;
 }
 
-.partnerLink {
-  color: #F6F6F6;
+.copyright {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  color: rgba(245, 244, 239, 0.62);
+}
+
+.studioLink {
+  color: #F5F4EF;
   text-decoration: underline;
+  text-decoration-color: var(--color-accent);
   text-underline-offset: 3px;
-  transition: color 0.25s ease;
+  transition: color var(--transition-fast);
 }
 
-.partnerLink:hover {
-  color: #FA5F05;
+.studioLink:hover {
+  color: var(--color-accent);
 }
 
-.backTopBtn {
+.topBtn {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.5rem;
   padding: 0.55rem 1rem;
-  border: 1px solid rgba(246, 246, 246, 0.2);
-  color: #F6F6F6;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
+  border: 1px solid rgba(245, 244, 239, 0.22);
+  color: #F5F4EF;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  transition: border-color 0.25s ease, color 0.25s ease;
+  transition: border-color var(--transition-fast), color var(--transition-fast);
 }
 
-.backTopBtn:hover {
-  border-color: #FA5F05;
-  color: #FA5F05;
+.topBtn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
 }
 
-@media (max-width: 1024px) {
-  .footerStage {
-    box-shadow: none;
+@media (max-width: 900px) {
+  .upperGrid {
+    grid-template-columns: 1fr 1fr;
   }
 
-  .statementBlock {
+  .statementCol {
     grid-column: 1 / -1;
   }
 
-  .navCol,
-  .socialCol {
-    grid-column: span 6;
-  }
-
-  .monumentalWordmark {
+  .monumentSignature {
     white-space: normal;
-    line-height: 0.95;
+    line-height: 0.94;
   }
 }
 
-@media (max-width: 767px) {
-  .navCol,
-  .socialCol {
-    grid-column: 1 / -1;
-  }
-
-  .bottomBar {
-    flex-direction: column;
-    align-items: flex-start;
+@media (max-width: 560px) {
+  .upperGrid {
+    grid-template-columns: 1fr;
   }
 }

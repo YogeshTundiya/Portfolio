@@ -6,6 +6,7 @@ export function GET() {
   return new Response(buildLlmsFullMarkdown(), {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
+      "X-Robots-Tag": "noindex, follow",
       "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
     },
   });

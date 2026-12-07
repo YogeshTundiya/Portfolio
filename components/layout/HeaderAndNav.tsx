@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight } from "lucide-react";
-import anime from "animejs";
-import { NAV_ITEMS, SOCIAL_LINKS } from "@/lib/data/portfolio";
-import { prefersReducedMotion } from "@/lib/animations/gsap";
+import { ArrowDownToLine, ArrowUpRight } from "lucide-react";
+import { SOCIAL_LINKS } from "@/lib/data/portfolio";
+import { gsap, prefersReducedMotion } from "@/lib/animations/gsap";
 import {
   scrollToAnchor,
   startSmoothScroll,
@@ -14,300 +13,518 @@ import {
   subscribeToScroll,
 } from "@/lib/animations/scroll";
 
-interface HeaderAndNavProps {
-  variant?: "home" | "blog";
+const MENU_ITEMS = [
+  { num: "01", label: "Introduction", href: "/#intro" },
+  { num: "02", label: "Selected Work", href: "/#work" },
+  { num: "03", label: "Archive & OSS", href: "/#archive" },
+  { num: "04", label: "Tools I Use", href: "/#skills" },
+  { num: "05", label: "Expertise", href: "/#expertise" },
+  { num: "06", label: "Experience", href: "/#experience" },
+  { num: "07", label: "Personal Journey", href: "/#journey" },
+  { num: "08", label: "Engineering Notes", href: "/writing" },
+  { num: "09", label: "Contact", href: "/#contact" },
+] as const;
+
+const CURVE_REST = "M80 0 Q80 500 80 1000 L80 1000 L80 0 Z";
+const CURVE_BOW = "M80 0 Q0 500 80 1000 L80 1000 L80 0 Z";
+
+function getPagePushTargets(): HTMLElement[] {
+  if (typeof document === "undefined") return [];
+  const main = document.getElementById("main-content");
+  const footer = document.querySelector<HTMLElement>("footer");
+  return [main, footer].filter((el): el is HTMLElement => Boolean(el));
 }
 
-export function HeaderAndNav({ variant = "home" }: HeaderAndNavProps) {
+function computePushOffset(): number {
+  if (typeof window === "undefined") return -220;
+  const vw = window.innerWidth;
+  if (vw <= 640) return -Math.round(vw * 0.26);
+  if (vw <= 1024) return -Math.round(Math.min(200, vw * 0.24));
+  return -Math.round(Math.min(280, vw * 0.2));
+}
+
+export function HeaderAndNav() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [drawerInteractive, setDrawerInteractive] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [timeStr, setTimeStr] = useState<string>("");
-  const headerRef = useRef<HTMLElement>(null);
-  const navContainerRef = useRef<HTMLDivElement>(null);
+
+  const rootRef = useRef<HTMLDivElement>(null);
+  const scrimRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const curvePathRef = useRef<SVGPathElement>(null);
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
+  const isOpenRef = useRef(false);
 
   useEffect(() => {
-    const updateClock = () => {
-      const now = new Date();
-      setTimeStr(
-        now.toLocaleTimeString("en-US", {
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-          hour12: true,
-        })
-      );
-    };
-    updateClock();
-    const id = window.setInterval(updateClock, 1000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  useEffect(() => {
-    const unsubscribe = subscribeToScroll((y) => {
-      setScrolled(y > 50);
-    });
-    const onFallbackScroll = () => {
-      setScrolled(window.scrollY > 50);
-    };
-    window.addEventListener("scroll", onFallbackScroll, { passive: true });
+    const unsub = subscribeToScroll((y) => setScrolled(y > 36));
+    const onScroll = () => setScrolled(window.scrollY > 36);
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
-      unsubscribe();
-      window.removeEventListener("scroll", onFallbackScroll);
+      unsub();
+      window.removeEventListener("scroll", onScroll);
     };
   }, []);
 
-  const clearNavInlineStyles = () => {
-    anime.remove([".nav-item-inner", ".nav-info-col"]);
-    document
-      .querySelectorAll<HTMLElement>(".nav-item-inner, .nav-info-col")
-      .forEach((el) => {
-        el.style.opacity = "";
-        el.style.transform = "";
-      });
-  };
-
-  const closeMenu = () => {
-    if (menuOpen) {
-      clearNavInlineStyles();
-      setMenuOpen(false);
-      document.body.classList.remove("menu-open");
-      startSmoothScroll();
-    }
-  };
-
+  // Set initial off-canvas drawer geometry on mount
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && menuOpen) {
-        clearNavInlineStyles();
-        setMenuOpen(false);
+    if (panelRef.current) {
+      gsap.set(panelRef.current, { xPercent: 100 });
+    }
+    if (scrimRef.current) {
+      gsap.set(scrimRef.current, { opacity: 0 });
+    }
+    if (rootRef.current) {
+      gsap.set(rootRef.current, { autoAlpha: 0 });
+    }
+    return () => {
+      tlRef.current?.kill();
+      const targets = getPagePushTargets();
+      if (targets.length > 0) {
+        gsap.set(targets, { clearProps: "transform,willChange" });
+      }
+      document.body.classList.remove("menu-open");
+    };
+  }, []);
+
+  const animateDrawer = useCallback((open: boolean, immediate = false) => {
+    isOpenRef.current = open;
+    setMenuOpen(open);
+
+    const root = rootRef.current;
+    const scrim = scrimRef.current;
+    const panel = panelRef.current;
+    const curvePath = curvePathRef.current;
+    const pushTargets = getPagePushTargets();
+
+    tlRef.current?.kill();
+
+    if (!root || !scrim || !panel) {
+      if (!open) {
         document.body.classList.remove("menu-open");
         startSmoothScroll();
       }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [menuOpen]);
+      return;
+    }
 
-  const toggleMenu = () => {
-    const nextState = !menuOpen;
-    setMenuOpen(nextState);
-    anime.remove([".nav-item-inner", ".nav-info-col"]);
+    const items = gsap.utils.toArray<HTMLElement>("[data-drawer-item]", panel);
+    const metaBlocks = gsap.utils.toArray<HTMLElement>(
+      "[data-drawer-meta]",
+      panel
+    );
+    const reduce = immediate || prefersReducedMotion();
 
-    if (nextState) {
-      stopSmoothScroll();
+    if (open) {
+      setDrawerInteractive(true);
       document.body.classList.add("menu-open");
+      stopSmoothScroll();
 
-      if (!prefersReducedMotion()) {
-        anime({
-          targets: ".nav-item-inner",
-          translateY: [48, 0],
-          opacity: [0, 1],
-          duration: 650,
-          delay: anime.stagger(45, { start: 220 }),
-          easing: "cubicBezier(0.16, 1, 0.3, 1)",
-          complete: () => {
-            document
-              .querySelectorAll<HTMLElement>(".nav-item-inner")
-              .forEach((el) => {
-                el.style.transform = "";
-              });
+      if (reduce) {
+        gsap.set(root, { autoAlpha: 1 });
+        gsap.set(scrim, { opacity: 1 });
+        gsap.set(panel, { xPercent: 0 });
+        gsap.set([...items, ...metaBlocks], { clearProps: "all", opacity: 1 });
+        return;
+      }
+
+      const pushX = computePushOffset();
+      gsap.set(root, { autoAlpha: 1 });
+      if (pushTargets.length > 0) {
+        gsap.set(pushTargets, { willChange: "transform" });
+      }
+      if (curvePath) {
+        gsap.set(curvePath, { attr: { d: CURVE_BOW } });
+      }
+
+      const tl = gsap.timeline({ overwrite: "auto" });
+      tlRef.current = tl;
+
+      // Dimmed backdrop fade
+      tl.to(
+        scrim,
+        {
+          opacity: 1,
+          duration: 0.48,
+          ease: "power2.out",
+        },
+        0
+      );
+
+      // Main page glides sideways to make room for the drawer
+      if (pushTargets.length > 0) {
+        tl.to(
+          pushTargets,
+          {
+            x: pushX,
+            duration: 0.68,
+            ease: "expo.out",
           },
-        });
+          0
+        );
+      }
 
-        anime({
-          targets: ".nav-info-col",
-          opacity: [0, 1],
-          translateY: [16, 0],
-          duration: 520,
-          delay: anime.stagger(80, { start: 420 }),
-          easing: "easeOutQuad",
-        });
+      // Right-side drawer slides smoothly into place
+      tl.to(
+        panel,
+        {
+          xPercent: 0,
+          duration: 0.68,
+          ease: "expo.out",
+        },
+        0
+      );
+
+      // Organic leading edge settles flat as drawer docks
+      if (curvePath) {
+        tl.to(
+          curvePath,
+          {
+            attr: { d: CURVE_REST },
+            duration: 0.72,
+            ease: "expo.out",
+          },
+          0.06
+        );
+      }
+
+      // Directional right-to-left cascade on navigation items
+      if (items.length > 0) {
+        tl.fromTo(
+          items,
+          { x: 34, opacity: 0 },
+          {
+            x: 0,
+            opacity: 1,
+            duration: 0.52,
+            stagger: 0.032,
+            ease: "expo.out",
+          },
+          0.14
+        );
+      }
+
+      if (metaBlocks.length > 0) {
+        tl.fromTo(
+          metaBlocks,
+          { y: 14, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.46,
+            stagger: 0.05,
+            ease: "power3.out",
+          },
+          0.28
+        );
       }
     } else {
-      clearNavInlineStyles();
-      startSmoothScroll();
+      // Unlock scroll immediately so hash anchor jumps feel seamless during exit
       document.body.classList.remove("menu-open");
+      startSmoothScroll();
+
+      if (reduce) {
+        gsap.set(panel, { xPercent: 100 });
+        gsap.set(scrim, { opacity: 0 });
+        gsap.set(root, { autoAlpha: 0 });
+        if (pushTargets.length > 0) {
+          gsap.set(pushTargets, { clearProps: "transform,willChange" });
+        }
+        setDrawerInteractive(false);
+        return;
+      }
+
+      const tl = gsap.timeline({
+        overwrite: "auto",
+        onComplete: () => {
+          gsap.set(root, { autoAlpha: 0 });
+          if (pushTargets.length > 0) {
+            gsap.set(pushTargets, { clearProps: "transform,willChange" });
+          }
+          setDrawerInteractive(false);
+        },
+      });
+      tlRef.current = tl;
+
+      // Asymmetric crisp exit (~1.4x faster than entrance)
+      if (items.length > 0 || metaBlocks.length > 0) {
+        tl.to(
+          [...items, ...metaBlocks],
+          {
+            x: 20,
+            opacity: 0,
+            duration: 0.24,
+            ease: "power2.in",
+          },
+          0
+        );
+      }
+
+      if (curvePath) {
+        tl.to(
+          curvePath,
+          {
+            attr: { d: CURVE_BOW },
+            duration: 0.24,
+            ease: "power2.in",
+          },
+          0
+        ).to(
+          curvePath,
+          {
+            attr: { d: CURVE_REST },
+            duration: 0.26,
+            ease: "power2.out",
+          },
+          0.24
+        );
+      }
+
+      tl.to(
+        panel,
+        {
+          xPercent: 100,
+          duration: 0.5,
+          ease: "expo.inOut",
+        },
+        0.02
+      );
+
+      if (pushTargets.length > 0) {
+        tl.to(
+          pushTargets,
+          {
+            x: 0,
+            duration: 0.52,
+            ease: "expo.inOut",
+          },
+          0.02
+        );
+      }
+
+      tl.to(
+        scrim,
+        {
+          opacity: 0,
+          duration: 0.4,
+          ease: "power2.out",
+        },
+        0.06
+      );
+    }
+  }, []);
+
+  // Close drawer cleanly on route changes
+  useEffect(() => {
+    if (isOpenRef.current) {
+      animateDrawer(false, true);
+    }
+  }, [pathname, animateDrawer]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && isOpenRef.current) {
+        animateDrawer(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [animateDrawer]);
+
+  const toggleMenu = () => {
+    animateDrawer(!isOpenRef.current);
+  };
+
+  const closeMenu = () => {
+    if (isOpenRef.current) {
+      animateDrawer(false);
     }
   };
 
-  const handleAnchorClick = (
+  const handleNavClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
     href: string
   ) => {
-    if (href.startsWith("#")) {
-      if (pathname === "/") {
-        e.preventDefault();
-        closeMenu();
-        const headerHeight = headerRef.current?.offsetHeight ?? 0;
-        scrollToAnchor(href, href === "#hero" ? 0 : -headerHeight);
-      } else {
-        closeMenu();
-      }
-    } else {
-      closeMenu();
+    closeMenu();
+    if (href.startsWith("/#") && pathname === "/") {
+      e.preventDefault();
+      const hash = href.slice(1);
+      const headerEl = document.getElementById("main-header");
+      const offset = headerEl ? -headerEl.offsetHeight : -76;
+      scrollToAnchor(hash, offset);
+      window.history.replaceState(null, "", hash);
     }
   };
 
   return (
     <>
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
+
       <header
-        className={`header${scrolled ? " scrolled" : ""}`}
         id="main-header"
-        ref={headerRef}
+        className={`editorial-header${scrolled ? " is-scrolled" : ""}${
+          menuOpen ? " is-menu-open" : ""
+        }`}
       >
-        <div className="header-logo" id="header-logo">
-          {variant === "blog" ? (
-            <Link href="/" className="logo-link" onClick={closeMenu}>
-              <span className="logo-bold">
-                YOGESH<span className="logo-orange-dot">.</span>
-              </span>
-              <span className="logo-light">TUNDIYA</span>
-            </Link>
-          ) : (
-            <a
-              href="#hero"
-              className="logo-link"
-              onClick={(e) => handleAnchorClick(e, "#hero")}
-            >
-              <span className="logo-bold">
-                Portfolio<span className="logo-orange-dot">.</span>
-              </span>
-            </a>
-          )}
-        </div>
-
-        <div className="header-center" id="header-status">
-          <div className="status-pill">
-            <span className="status-dot" />
-            <span className="status-text">
-              {variant === "blog" ? "DEVLOG" : "AVAILABLE FOR FREELANCE"}
-            </span>
-          </div>
-        </div>
-
-        <div className="header-right" id="header-nav-elements">
-          <div className="local-time" id="local-time-widget">
-            <span className="time-label">GUJARAT, IN</span>
-            <span className="time-value" id="current-time">
-              {timeStr || "--:--:--"}
-            </span>
-          </div>
-
-          <button
-            type="button"
-            className={`nav-toggle${menuOpen ? " burger-open" : ""}`}
-            id="menu-btn"
-            aria-label="Toggle Menu"
-            aria-expanded={menuOpen}
-            onClick={toggleMenu}
-          >
-            <span className="nav-toggle-text">
-              {menuOpen ? "CLOSE" : "INDEX"}
-            </span>
-            <div className="nav-toggle-burger">
-              <span className="burger-line line-1" />
-              <span className="burger-line line-2" />
-            </div>
-          </button>
-        </div>
+        <Link
+          href="/"
+          className="header-brand"
+          aria-label="Yogesh Tundiya — Home"
+          tabIndex={menuOpen ? -1 : undefined}
+          onClick={(e) => {
+            if (pathname === "/") {
+              e.preventDefault();
+              closeMenu();
+              scrollToAnchor("#hero", 0);
+              window.history.replaceState(null, "", "/");
+            } else {
+              closeMenu();
+            }
+          }}
+        >
+          <span className="header-brand-wordmark">YOGESH TUNDIYA</span>
+          <span className="header-brand-mark" aria-hidden="true" />
+        </Link>
       </header>
 
+      <div className="header-right-cluster">
+        <button
+          type="button"
+          className={`menu-trigger-btn${menuOpen ? " is-open" : ""}`}
+          aria-expanded={menuOpen}
+          aria-controls="site-menu-drawer"
+          aria-label={
+            menuOpen ? "Close navigation menu" : "Open navigation menu"
+          }
+          onClick={toggleMenu}
+        >
+          <span className="menu-trigger-label">
+            {menuOpen ? "Close" : "Menu"}
+          </span>
+          <span className="menu-burger" aria-hidden="true">
+            <span className="menu-burger-line" />
+            <span className="menu-burger-line" />
+          </span>
+        </button>
+      </div>
+
       <div
-        className={`nav-overlay${menuOpen ? " active" : ""}`}
-        id="nav-overlay"
-        data-lenis-prevent
+        id="site-menu-drawer"
+        ref={rootRef}
+        className={`menu-drawer-root${drawerInteractive ? " is-mounted" : ""}`}
         aria-hidden={!menuOpen}
-        inert={!menuOpen ? true : undefined}
+        inert={!drawerInteractive ? true : undefined}
       >
-        <div className="nav-overlay-bg" />
-        <div className="nav-container" ref={navContainerRef}>
-          <nav className="nav-links" aria-label="Primary Navigation">
-            {NAV_ITEMS.map((item) => {
-              const resolvedHref =
-                item.href.startsWith("#") && pathname !== "/"
-                  ? `/${item.href}`
-                  : item.href;
+        <div
+          ref={scrimRef}
+          className="menu-drawer-scrim"
+          onClick={closeMenu}
+          aria-hidden="true"
+        />
 
-              if (resolvedHref.startsWith("/")) {
-                return (
-                  <div className="nav-item" key={item.index}>
-                    <div className="nav-item-inner">
-                      <Link
-                        href={resolvedHref}
-                        className="nav-link"
-                        data-index={item.index}
-                        onClick={closeMenu}
-                      >
-                        {item.label}
-                      </Link>
-                    </div>
-                  </div>
-                );
-              }
+        <aside
+          ref={panelRef}
+          className="menu-drawer-panel"
+          aria-label="Site Navigation"
+          data-cursor-theme="dark"
+          data-lenis-prevent
+        >
+          <svg
+            className="menu-drawer-curve"
+            viewBox="0 0 80 1000"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path ref={curvePathRef} d={CURVE_REST} />
+          </svg>
 
-              return (
-                <div className="nav-item" key={item.index}>
-                  <div className="nav-item-inner">
-                    <a
-                      href={resolvedHref}
-                      className="nav-link"
-                      data-index={item.index}
-                      onClick={(e) => handleAnchorClick(e, item.href)}
-                    >
-                      {item.label}
-                    </a>
-                  </div>
+          <div className="menu-drawer-inner">
+            <nav className="menu-drawer-nav" aria-label="Primary Sections">
+              {MENU_ITEMS.map((item) => (
+                <div
+                  className="menu-drawer-row"
+                  key={item.num}
+                  data-drawer-item
+                >
+                  <Link
+                    href={item.href}
+                    className="menu-drawer-link"
+                    onClick={(e) => handleNavClick(e, item.href)}
+                  >
+                    <span className="menu-drawer-num">{item.num}</span>
+                    <span className="menu-drawer-title">{item.label}</span>
+                    <span className="menu-drawer-dot" aria-hidden="true" />
+                  </Link>
                 </div>
-              );
-            })}
-          </nav>
+              ))}
+            </nav>
 
-          <div className="nav-info">
-            <div className="nav-info-col">
-              <h4>SOCIALS</h4>
-              <a
-                href={SOCIAL_LINKS.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="magnetic-item"
-              >
-                <span>LinkedIn</span>
-                <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
-              </a>
-              <a
-                href={SOCIAL_LINKS.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="magnetic-item"
-              >
-                <span>GitHub</span>
-                <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
-              </a>
-              <a
-                href={SOCIAL_LINKS.twitter}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="magnetic-item"
-              >
-                <span>Twitter / X</span>
-                <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
-              </a>
-            </div>
-            <div className="nav-info-col">
-              <h4>CONTACT</h4>
-              <a
-                href={`mailto:${SOCIAL_LINKS.email}`}
-                className="magnetic-item"
-              >
-                {SOCIAL_LINKS.email}
-              </a>
-              <span className="nav-location-meta">
-                Bhavnagar, Gujarat, India
-              </span>
+            <div className="menu-drawer-footer">
+              <div className="menu-drawer-meta-row" data-drawer-meta>
+                <a
+                  href={SOCIAL_LINKS.resumePdf}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="menu-drawer-pill"
+                  onClick={closeMenu}
+                >
+                  <span>Resume (PDF)</span>
+                  <ArrowDownToLine size={13} strokeWidth={2} aria-hidden="true" />
+                </a>
+                <a
+                  href={SOCIAL_LINKS.codexInfotech}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="menu-drawer-pill"
+                  onClick={closeMenu}
+                >
+                  <span>CodeX Studio</span>
+                  <ArrowUpRight size={13} strokeWidth={2} aria-hidden="true" />
+                </a>
+              </div>
+
+              <div className="menu-drawer-socials" data-drawer-meta>
+                <a
+                  href={SOCIAL_LINKS.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="menu-drawer-ext"
+                >
+                  <span>GitHub</span>
+                  <ArrowUpRight size={13} strokeWidth={2} aria-hidden="true" />
+                </a>
+                <a
+                  href={SOCIAL_LINKS.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="menu-drawer-ext"
+                >
+                  <span>LinkedIn</span>
+                  <ArrowUpRight size={13} strokeWidth={2} aria-hidden="true" />
+                </a>
+                <a
+                  href={SOCIAL_LINKS.twitter}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="menu-drawer-ext"
+                >
+                  <span>X / Twitter</span>
+                  <ArrowUpRight size={13} strokeWidth={2} aria-hidden="true" />
+                </a>
+              </div>
+
+              <div className="menu-drawer-direct" data-drawer-meta>
+                <a
+                  href={`mailto:${SOCIAL_LINKS.email}`}
+                  className="menu-drawer-email"
+                >
+                  {SOCIAL_LINKS.email}
+                </a>
+              </div>
             </div>
           </div>
-        </div>
+        </aside>
       </div>
     </>
   );
